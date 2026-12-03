@@ -16,9 +16,6 @@ function loadProgress() {
   try { redeemed = new Set(JSON.parse(localStorage.getItem(progressKey()) || '[]')); }
   catch { redeemed = new Set(); }
 }
-function updatePersonStatus() {
-  document.querySelector('#person-status').textContent = person ? `Registro local: ${person}` : 'Este dispositivo';
-}
 function renderDays() {
   grid.innerHTML = days.map(x => `<button class="day-card ${x.unlocked || redeemed.has(x.day) ? 'is-open' : 'is-locked'} ${redeemed.has(x.day) ? 'is-redeemed' : ''}" data-day="${x.day}" aria-label="Espacio ${x.day}${x.unlocked || redeemed.has(x.day) ? ', abierto' : ', cerrado'}"><span class="day-sprig">${x.day % 3 === 0 ? '✧' : x.day % 3 === 1 ? '✿' : '✦'}</span><span class="day-number">${String(x.day).padStart(2,'0')}</span><span class="day-status">${redeemed.has(x.day) ? 'descubierto' : x.unlocked ? 'para ti' : 'abrir con QR'}</span><span class="day-lock">${x.unlocked || redeemed.has(x.day) ? '♡' : '⌑'}</span></button>`).join('');
   const count = redeemed.size;
@@ -83,7 +80,6 @@ function savePerson(name) {
       localStorage.setItem(openingLogKey, JSON.stringify(log));
     }
   } else loadProgress();
-  updatePersonStatus();
   renderDays();
 }
 
@@ -117,7 +113,6 @@ document.querySelector('#change-person').addEventListener('click', () => {
 });
 personDialog.addEventListener('cancel', event => { if (!person) event.preventDefault(); });
 loadProgress();
-updatePersonStatus();
 renderDays();
 window.addEventListener('hashchange', () => { if (person) readHash(); });
 if (!person) personDialog.showModal();
