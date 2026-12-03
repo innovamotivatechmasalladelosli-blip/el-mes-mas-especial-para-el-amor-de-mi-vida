@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff8dc" />
+  <meta name="description" content="Treinta pequeñas sorpresas hechas con cariño." />
+  <title>Una cajita para ti</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/qrcode.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Ir al inicio"><span class="brand-mark">✿</span> una cajita para ti</a>
+    <a class="quiet-link" href="#codigos">mis códigos <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="sparkle">✦</span> diciembre, hecho poquito a poquito</p>
+        <h1>Treinta días.<br><em>Treinta formas</em><br>de decirte: <span>te quiero.</span></h1>
+        <p class="intro">Una cajita de pequeñas sorpresas, recuerdos y cosas bonitas, preparada especialmente para ti.</p>
+        <a class="button button-primary" href="#cajita">Abrir la cajita <span>↓</span></a>
+        <p class="hero-note"><span>✦</span> hecha con cariño, para abrir a tu ritmo</p>
+      </div>
+      <div class="hero-art" aria-label="Ilustración de una cajita de regalo">
+        <div class="sun sun-one"></div><div class="sun sun-two"></div>
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><span class="art-star star-c">✿</span>
+        <div class="gift"><div class="gift-lid"><span class="ribbon bow-left"></span><span class="ribbon bow-right"></span></div><div class="gift-box"><div class="gift-ribbon"></div><span class="gift-heart">♡</span></div><div class="gift-shadow"></div></div>
+        <div class="art-caption">un detallito<br>para cada día</div>
+      </div>
+    </section>
+
+    <section class="calendar-section" id="cajita">
+      <div class="section-heading"><div><p class="eyebrow">TU CALENDARIO DE DICIEMBRE</p><h2>¿Qué sorpresa toca hoy?</h2></div><p class="section-aside">Los primeros dos días ya<br>están listos para ti <span>♡</span></p></div>
+      <div class="progress-row"><span id="progress-label">0 de 30 sorpresas descubiertas</span><div class="progress-track"><span id="progress-bar"></span></div><span class="progress-flower">✿</span></div>
+      <div class="day-grid" id="day-grid" aria-label="Los treinta espacios de la caja"></div>
+      <p class="grid-footnote"><span class="key-icon">↗</span> ¿Tienes un código QR? Escanéalo y llegarás directo a su sorpresa.</p>
+    </section>
+
+    <section class="qr-section" id="codigos">
+      <div class="qr-heading"><div><p class="eyebrow">TUS CÓDIGOS, UNO POR ESPACIO</p><h2>La colección completa</h2><p>Descarga los QR cuando el sitio esté en su dirección definitiva. Cada uno abre el canje de un día distinto.</p></div><button id="print-all" class="button button-outline">Imprimir los 30 <span>↗</span></button></div>
+      <div class="qr-grid" id="qr-grid"></div>
+      <p class="qr-tip">Cada código también se puede escribir manualmente desde el botón «Tengo un código».</p>
+    </section>
+  </main>
+
+  <footer><span class="footer-flower">✿</span><p>una cajita hecha con cariño</p><span class="footer-small">amarillo + morado · diciembre</span></footer>
+
+  <dialog id="redeem-dialog" class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Cerrar">×</button>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <dialog id="code-dialog" class="modal code-modal">
+    <button class="modal-close" id="code-close" aria-label="Cerrar">×</button>
+    <div class="modal-icon">✧</div><p class="eyebrow">TU CÓDIGO ESPECIAL</p><h2>¿Qué espacio<br>vamos a abrir?</h2><p class="modal-description">Escribe el código que viene con tu regalito.</p>
+    <form id="code-form"><label class="sr-only" for="code-input">Código de canje</label><input id="code-input" autocomplete="off" placeholder="Ej. LUZ-07-K4M9" /><button class="button button-primary" type="submit">Canjear sorpresa <span>♡</span></button><p class="form-error" id="form-error" role="alert"></p></form>
+  </dialog>
+</body>
+</html>
