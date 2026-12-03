@@ -110,3 +110,15 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scal
 @keyframes envelope-hover{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @keyframes letter-shadow-breathe{0%,100%{transform:scaleX(1);opacity:.65}50%{transform:scaleX(.88);opacity:.38}}
 @media(max-width:480px){.letter-modal{padding:32px 20px}.letter-envelope{width:min(100%,310px);height:270px}.letter-paper{padding:16px 16px 14px;min-height:210px}.letter-copy{font-size:10.5px;line-height:1.55}.letter-envelope-back,.letter-envelope-front{height:174px}.letter-envelope-front,.letter-envelope-back{bottom:27px}.letter-envelope-flap{top:69px;height:134px}.letter-seal{top:132px}}
+
+
+/* Pulido de la carta: emerge pequeña desde abajo, gana volumen y termina totalmente visible. */
+.letter-paper{z-index:6;transform-style:preserve-3d;transform-origin:50% 100%;background-color:#fffdf8;background-image:radial-gradient(circle at 18% 18%,#c8b88b16 .65px,transparent .85px),linear-gradient(145deg,#ffffffd9,#fffaf0e8);background-size:10px 10px,100% 100%;box-shadow:0 22px 34px #45304d24,0 4px 0 #e9dfcf;animation:letter-unfold-v2 1.22s cubic-bezier(.18,.9,.22,1) .72s forwards}
+.letter-paper::after{content:"";position:absolute;left:5px;right:5px;bottom:-5px;height:5px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#eadfce,#fffaf0,#e3d7c6);box-shadow:0 3px 4px #45304d13;transform:translateZ(-1px)}
+.letter-paper-mark,.letter-to,.letter-copy,.letter-signature{position:relative;z-index:1}
+.letter-envelope-back{background:linear-gradient(145deg,#eee5f4 0%,#d8c7e6 48%,#c5aed9 100%);box-shadow:inset 0 1px 0 #fff9,0 17px 32px #59416f22}
+.letter-envelope-front{background:linear-gradient(135deg,#e4d6ee 0%,#ccb9df 54%,#b99fce 100%);border-bottom:1px solid #b398c7;filter:drop-shadow(0 5px 8px #59416f1c)}
+.letter-envelope-flap{background:linear-gradient(155deg,#d8c7e7,#bba3d2);filter:drop-shadow(0 7px 8px #4b36591c)}
+.letter-seal{box-shadow:0 4px 9px #614a2935,inset 0 2px 3px #fff8}
+@keyframes letter-unfold-v2{0%{opacity:0;transform:translate3d(0,92px,-54px) scale(.72) rotateX(15deg) rotateZ(2deg)}53%{opacity:1;transform:translate3d(0,-43px,15px) scale(1.045) rotateX(-2deg) rotateZ(-1deg)}77%{opacity:1;transform:translate3d(0,-27px,8px) scale(.985) rotateX(1deg) rotateZ(.4deg)}100%{opacity:1;transform:translate3d(0,-31px,10px) scale(1) rotateX(0) rotateZ(0)}}
+@media(prefers-reduced-motion:reduce){.letter-paper{opacity:1;transform:none;box-shadow:0 8px 18px #45304d18}.letter-paper::after{display:none}}
