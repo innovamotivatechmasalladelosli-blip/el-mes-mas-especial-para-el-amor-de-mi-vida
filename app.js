@@ -16,11 +16,37 @@ function loadProgress() {
   try { redeemed = new Set(JSON.parse(localStorage.getItem(progressKey()) || '[]')); }
   catch { redeemed = new Set(); }
 }
+let revealObserver = null;
+function setupScrollReveal() {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('has-scroll-reveal');
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-revealed');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+  document.querySelectorAll('.section-heading, .progress-row, .day-card, .grid-footnote, footer').forEach((target, index) => {
+    target.classList.add('scroll-reveal');
+    const delay = target.matches('.day-card') ? (index % 6) * 42 : (index % 4) * 48;
+    target.style.setProperty('--reveal-delay', `${delay}ms`);
+    revealObserver.observe(target);
+  });
+}
 function renderDays() {
   grid.innerHTML = days.map(x => `<button class="day-card ${x.unlocked || redeemed.has(x.day) ? 'is-open' : 'is-locked'} ${redeemed.has(x.day) ? 'is-redeemed' : ''}" data-day="${x.day}" aria-label="Espacio ${x.day}${x.unlocked || redeemed.has(x.day) ? ', abierto' : ', cerrado'}"><span class="day-sprig">${x.day % 3 === 0 ? '✧' : x.day % 3 === 1 ? '✿' : '✦'}</span><span class="day-number">${String(x.day).padStart(2,'0')}</span><span class="day-status">${redeemed.has(x.day) ? 'descubierto' : x.unlocked ? 'para ti' : 'abrir con QR'}</span><span class="day-lock">${x.unlocked || redeemed.has(x.day) ? '♡' : '⌑'}</span></button>`).join('');
   const count = redeemed.size;
   document.querySelector('#progress-label').textContent = `${count} de 30 sorpresas descubiertas`;
   document.querySelector('#progress-bar').style.width = `${count / 30 * 100}%`;
+  revealDayCards();
+}
+function revealDayCards() {
+  if (!revealObserver) return;
+  grid.querySelectorAll('.day-card').forEach((card, index) => {
+    card.classList.add('scroll-reveal', 'is-revealed');
+    card.style.setProperty('--reveal-delay', `${(index % 6) * 42}ms`);
+  });
 }
 function recordOpening(day) {
   if (!person) return;
@@ -114,6 +140,7 @@ document.querySelector('#change-person').addEventListener('click', () => {
 personDialog.addEventListener('cancel', event => { if (!person) event.preventDefault(); });
 loadProgress();
 renderDays();
+setupScrollReveal();
 window.addEventListener('hashchange', () => { if (person) readHash(); });
 if (!person) personDialog.showModal();
 else if (location.hash) setTimeout(readHash, 80);

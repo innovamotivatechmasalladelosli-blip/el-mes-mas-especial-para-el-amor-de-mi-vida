@@ -67,3 +67,13 @@
 @keyframes orbit-3d-turn-reverse{0%{transform:rotate(29deg) rotateY(0deg)}100%{transform:rotate(29deg) rotateY(-360deg)}}
 @keyframes gift-3d-turn{0%{transform:rotateY(0deg)}100%{transform:rotateY(360deg)}}
 @media(max-width:760px){.hero-art{perspective:800px}}
+
+
+/* Aparición al desplazarse: ascenso corto, difuminado tenue y ritmo ágil. */
+html.has-scroll-reveal .scroll-reveal{opacity:0;transform:translate3d(0,22px,0);filter:blur(4px);transition:opacity .56s cubic-bezier(.22,.72,.24,1) var(--reveal-delay,0ms),transform .56s cubic-bezier(.22,.72,.24,1) var(--reveal-delay,0ms),filter .56s ease var(--reveal-delay,0ms);will-change:opacity,transform,filter}
+html.has-scroll-reveal .scroll-reveal.is-revealed:not(.day-card){opacity:1;transform:translate3d(0,0,0);filter:blur(0);will-change:auto}
+html.has-scroll-reveal .day-card.scroll-reveal.is-revealed{opacity:1;transform:translateY(0);filter:blur(0);will-change:auto}
+html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:hover{transform:translateY(-4px)}
+html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scale(.975)}
+@media(max-width:760px){html.has-scroll-reveal .scroll-reveal{transform:translate3d(0,18px,0);transition-duration:.5s}}
+@media(prefers-reduced-motion:reduce){html.has-scroll-reveal .scroll-reveal{opacity:1;transform:none;filter:none;transition:none;will-change:auto}}
