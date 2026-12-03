@@ -68,7 +68,9 @@ function openDay(day, fromQR = false) {
   const unlocked = item.unlocked || redeemed.has(item.day) || fromQR;
   if (unlocked) recordOpening(item.day);
   const firstLetter = unlocked && item.day === 1;
+  const secondConstellation = unlocked && item.day === 2;
   dialog.classList.toggle('letter-modal', firstLetter);
+  dialog.classList.toggle('constellation-modal', secondConstellation);
   if (firstLetter) {
     content.innerHTML = `
       <section class="letter-scene" aria-labelledby="first-letter-title">
@@ -92,6 +94,50 @@ function openDay(day, fromQR = false) {
         <p class="letter-hint">Un pequeño comienzo para este mes tan especial.</p>
       </section>
       <button class="button button-primary modal-done first-letter-button" id="mark-seen">Guardar este momentito <span>♡</span></button>`;
+  } else if (secondConstellation) {
+    content.innerHTML = `
+      <section class="constellation-content" aria-labelledby="constellation-title">
+        <p class="eyebrow constellation-kicker">DÍA 02 · CIELO DE INVIERNO</p>
+        <h2 class="constellation-title" id="constellation-title">La constelación<br><em>de diciembre</em></h2>
+        <p class="constellation-instruction">Toca las tres estrellas para despertar este cielo.</p>
+        <div class="constellation-scene" role="group" aria-label="Constelación interactiva de tres estrellas">
+          <div class="sky-aurora" aria-hidden="true"></div>
+          <div class="planet-horizon" aria-hidden="true"><div class="moon-ridge-back"></div><div class="moon-ridge-front"></div></div>
+          <svg class="constellation-lines" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true"><path class="constellation-path" pathLength="1" d="M 96 106 L 200 62 L 304 106 Z" /></svg>
+          <button class="constellation-star star-memory" type="button" data-star="memory" aria-label="Primera estrella: un recuerdo" aria-pressed="false"><span>✦</span></button>
+          <button class="constellation-star star-admiration" type="button" data-star="admiration" aria-label="Segunda estrella: algo que admiro" aria-pressed="false"><span>✦</span></button>
+          <button class="constellation-star star-wish" type="button" data-star="wish" aria-label="Tercera estrella: un deseo bonito" aria-pressed="false"><span>✦</span></button>
+          <span class="constellation-heart" aria-hidden="true">♡</span>
+          <span class="constellation-scene-caption">una pequeña luz para cada día</span>
+        </div>
+        <div class="constellation-discovery"><p id="constellation-note" aria-live="polite">Elige una estrella y descubre lo que guarda.</p><span id="constellation-count">0 de 3 luces</span></div>
+      </section>
+      <button class="button button-primary modal-done constellation-done" id="mark-seen">Guardar este momentito <span>♡</span></button>`;
+    const notes = {
+      memory: 'Hay recuerdos pequeños que siguen brillando cada vez que vuelvo a ellos.',
+      admiration: 'Admiro esa forma tan tuya de volver especial hasta lo cotidiano.',
+      wish: 'Deseo que nos esperen muchos días luminosos y momentos bonitos.'
+    };
+    const discovered = new Set();
+    const scene = content.querySelector('.constellation-scene');
+    const note = content.querySelector('#constellation-note');
+    const count = content.querySelector('#constellation-count');
+    content.querySelectorAll('.constellation-star').forEach(star => {
+      star.addEventListener('click', () => {
+        const key = star.dataset.star;
+        if (discovered.has(key)) return;
+        discovered.add(key);
+        star.classList.add('is-lit');
+        star.setAttribute('aria-pressed', 'true');
+        note.classList.remove('is-showing');
+        window.requestAnimationFrame(() => {
+          note.textContent = discovered.size === 3 ? 'Tres luces reunidas: una historia que sigue brillando.' : notes[key];
+          note.classList.add('is-showing');
+        });
+        count.textContent = `${discovered.size} de 3 luces`;
+        if (discovered.size === 3) scene.classList.add('is-complete');
+      });
+    });
   } else {
     content.innerHTML = `<div class="modal-icon">${unlocked ? '✿' : '⌑'}</div><p class="eyebrow">ESPACIO ${String(item.day).padStart(2,'0')} · UNA SORPRESITA</p><h2>${unlocked ? 'Un detallito<br>solo para ti' : 'Este espacio<br>guarda algo bonito'}</h2><p class="modal-description">${unlocked ? 'Aquí pronto aparecerá una sorpresa preparada especialmente para ti. Por ahora, este espacio ya es tuyo.' : 'Escanea el QR de este espacio o escribe su código para descubrir lo que guarda.'}</p>${unlocked ? `<div class="coming-soon"><span>✧</span><p>Una pequeña sorpresa viene en camino</p><small>Este regalito virtual se revelará aquí</small></div><button class="button button-primary modal-done" id="mark-seen">Guardar este momentito <span>♡</span></button>` : `<button class="button button-outline modal-done" id="enter-code">Tengo un código <span>↗</span></button>`}`;
   }
