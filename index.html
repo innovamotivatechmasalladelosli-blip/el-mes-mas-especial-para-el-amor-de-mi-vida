@@ -22,7 +22,7 @@
         <h1>Treinta días.<br><em>Treinta formas</em><br>de decirte: <span>te quiero.</span></h1>
         <p class="intro">Una cajita de pequeñas sorpresas, recuerdos y cosas bonitas, preparada especialmente para ti.</p>
         <a class="button button-primary" href="#cajita">Abrir la cajita <span>↓</span></a>
-        <p class="hero-note"><span>✦</span> hecha con cariño, para abrir a tu ritmo</p>
+        <p class="hero-note">Con mucho cariño, con todo mi amor. Te deseo lo mejor este mes.</p>
       </div>
       <div class="hero-art" aria-label="Ilustración de una cajita de regalo">
         <div class="sun sun-one"></div><div class="sun sun-two"></div>
@@ -42,7 +42,7 @@
 
   </main>
 
-  <footer><span class="footer-flower">✿</span><p>una cajita hecha con cariño</p><span class="footer-small">amarillo + morado · diciembre</span></footer>
+  <footer><span class="footer-flower">✿</span><p>una cajita hecha con cariño</p><button class="footer-profile" id="change-person" type="button"><span id="person-status">Este dispositivo</span> · cambiar nombre</button></footer>
 
   <dialog id="redeem-dialog" class="modal">
     <button class="modal-close" id="modal-close" aria-label="Cerrar">×</button>
@@ -53,6 +53,10 @@
     <button class="modal-close" id="code-close" aria-label="Cerrar">×</button>
     <div class="modal-icon">✧</div><p class="eyebrow">TU CÓDIGO ESPECIAL</p><h2>¿Qué espacio<br>vamos a abrir?</h2><p class="modal-description">Escribe el código que viene con tu regalito.</p>
     <form id="code-form"><label class="sr-only" for="code-input">Código de canje</label><input id="code-input" autocomplete="off" placeholder="Ej. LUZ-07-K4M9" /><button class="button button-primary" type="submit">Canjear sorpresa <span>♡</span></button><p class="form-error" id="form-error" role="alert"></p></form>
+  </dialog>
+  <dialog id="person-dialog" class="modal code-modal">
+    <div class="modal-icon">♡</div><p class="eyebrow">REGISTRO DE ESTE DISPOSITIVO</p><h2>¿Quién va a abrir<br>la cajita?</h2><p class="modal-description">Escribe el nombre para guardar aquí las sorpresas que abra esta persona. Este registro se queda en este navegador y dispositivo.</p>
+    <form id="person-form"><label class="sr-only" for="person-input">Nombre de la persona</label><input id="person-input" maxlength="40" autocomplete="name" placeholder="Tu nombre" required /><button class="button button-primary" type="submit">Guardar nombre <span>♡</span></button></form>
   </dialog>
 </body>
 </html>

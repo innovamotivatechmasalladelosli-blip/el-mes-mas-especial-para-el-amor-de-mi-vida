@@ -1,28 +1,124 @@
-const days = Array.from({ length: 30 }, (_, i) => ({ day: i + 1, code: `LUZ-${String(i + 1).padStart(2, '0')}-${['K4M9','P7R2','V3N8','B6Q1','H9T4','C2W7','M5A3','R8J6','D1F9','Y4L2','G7X5','N3U8','Q6E1','T9B4','A2K7','W5P3','F8M6','J1R9','X4C2','L7V5','S3D8','E6Y1','U9G4','Z2H7','O5N3','I8Q6','C1T9','B4W2','M7F5','R3A8'][i]}`, unlocked: i < 2 }));
-const redeemed = new Set(JSON.parse(localStorage.getItem('cajita30-redeemed') || '[]'));
+const suffixes = ['K4M9','P7R2','V3N8','B6Q1','H9T4','C2W7','M5A3','R8J6','D1F9','Y4L2','G7X5','N3U8','Q6E1','T9B4','A2K7','W5P3','F8M6','J1R9','X4C2','L7V5','S3D8','E6Y1','U9G4','Z2H7','O5N3','I8Q6','C1T9','B4W2','M7F5','R3A8'];
+const days = Array.from({ length: 30 }, (_, i) => ({ day: i + 1, code: `LUZ-${String(i + 1).padStart(2, '0')}-${suffixes[i]}`, unlocked: i < 2 }));
 const grid = document.querySelector('#day-grid');
 const dialog = document.querySelector('#redeem-dialog');
 const content = document.querySelector('#modal-content');
+const personDialog = document.querySelector('#person-dialog');
+const personInput = document.querySelector('#person-input');
+const personKey = 'cajita30-person-name';
+const openingLogKey = 'cajita30-openings-by-person';
+let person = localStorage.getItem(personKey) || '';
+let redeemed = new Set();
 
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function personSlug(name = person) { return encodeURIComponent(name.trim().toLocaleLowerCase('es')); }
+function progressKey(name = person) { return `cajita30-redeemed:${personSlug(name)}`; }
+function loadProgress() {
+  try { redeemed = new Set(JSON.parse(localStorage.getItem(progressKey()) || '[]')); }
+  catch { redeemed = new Set(); }
+}
+function updatePersonStatus() {
+  document.querySelector('#person-status').textContent = person ? `Registro local: ${person}` : 'Este dispositivo';
+}
 function renderDays() {
   grid.innerHTML = days.map(x => `<button class="day-card ${x.unlocked || redeemed.has(x.day) ? 'is-open' : 'is-locked'} ${redeemed.has(x.day) ? 'is-redeemed' : ''}" data-day="${x.day}" aria-label="Espacio ${x.day}${x.unlocked || redeemed.has(x.day) ? ', abierto' : ', cerrado'}"><span class="day-sprig">${x.day % 3 === 0 ? '✧' : x.day % 3 === 1 ? '✿' : '✦'}</span><span class="day-number">${String(x.day).padStart(2,'0')}</span><span class="day-status">${redeemed.has(x.day) ? 'descubierto' : x.unlocked ? 'para ti' : 'abrir con QR'}</span><span class="day-lock">${x.unlocked || redeemed.has(x.day) ? '♡' : '⌑'}</span></button>`).join('');
-  const n = redeemed.size; document.querySelector('#progress-label').textContent = `${n} de 30 sorpresas descubiertas`; document.querySelector('#progress-bar').style.width = `${n / 30 * 100}%`;
+  const count = redeemed.size;
+  document.querySelector('#progress-label').textContent = `${count} de 30 sorpresas descubiertas`;
+  document.querySelector('#progress-bar').style.width = `${count / 30 * 100}%`;
+}
+function recordOpening(day) {
+  if (!person) return;
+  redeemed.add(Number(day));
+  localStorage.setItem(progressKey(), JSON.stringify([...redeemed]));
+  let log;
+  try { log = JSON.parse(localStorage.getItem(openingLogKey) || '[]'); }
+  catch { log = []; }
+  const exists = log.some(entry => entry.person.toLocaleLowerCase('es') === person.toLocaleLowerCase('es') && entry.day === Number(day));
+  if (!exists) {
+    log.push({ person, day: Number(day), openedAt: new Date().toISOString() });
+    localStorage.setItem(openingLogKey, JSON.stringify(log));
+  }
+  renderDays();
 }
 function openDay(day, fromQR = false) {
-  const item = days.find(x => x.day === Number(day)); if (!item) return;
+  const item = days.find(x => x.day === Number(day));
+  if (!item) return;
   const unlocked = item.unlocked || redeemed.has(item.day) || fromQR;
+  if (unlocked) recordOpening(item.day);
   content.innerHTML = `<div class="modal-icon">${unlocked ? '✿' : '⌑'}</div><p class="eyebrow">ESPACIO ${String(item.day).padStart(2,'0')} · UNA SORPRESITA</p><h2>${unlocked ? 'Un detallito<br>solo para ti' : 'Este espacio<br>guarda algo bonito'}</h2><p class="modal-description">${unlocked ? 'Aquí pronto aparecerá una sorpresa preparada especialmente para ti. Por ahora, este espacio ya es tuyo.' : 'Escanea el QR de este espacio o escribe su código para descubrir lo que guarda.'}</p>${unlocked ? `<div class="coming-soon"><span>✧</span><p>Una pequeña sorpresa viene en camino</p><small>Este regalito virtual se revelará aquí</small></div><button class="button button-primary modal-done" id="mark-seen">Guardar este momentito <span>♡</span></button>` : `<button class="button button-outline modal-done" id="enter-code">Tengo un código <span>↗</span></button>`}`;
-  if (fromQR && !item.unlocked) { redeemed.add(item.day); localStorage.setItem('cajita30-redeemed', JSON.stringify([...redeemed])); renderDays(); }
   dialog.showModal();
-  document.querySelector('#mark-seen')?.addEventListener('click', () => { redeemed.add(item.day); localStorage.setItem('cajita30-redeemed', JSON.stringify([...redeemed])); renderDays(); dialog.close(); });
+  document.querySelector('#mark-seen')?.addEventListener('click', () => { recordOpening(item.day); dialog.close(); });
   document.querySelector('#enter-code')?.addEventListener('click', () => { dialog.close(); document.querySelector('#code-dialog').showModal(); });
 }
-function redeem(code, day) { const item = days.find(x => x.day === Number(day)); if (!item || item.code !== String(code).trim().toUpperCase()) return false; openDay(item.day, true); return true; }
-grid.addEventListener('click', e => { const card = e.target.closest('[data-day]'); if (card) openDay(card.dataset.day); });
+function redeem(code, day) {
+  const item = days.find(x => x.day === Number(day));
+  if (!item || item.code !== String(code).trim().toUpperCase()) return false;
+  openDay(item.day, true);
+  return true;
+}
+function readHash() {
+  const match = location.hash.match(/^#canjear\/(\d+)(?:\?codigo=([^&]+))?/);
+  if (!match) return;
+  const day = Number(match[1]);
+  const code = decodeURIComponent(match[2] || '');
+  if (!code) { openDay(day); return; }
+  if (!redeem(code, day)) {
+    content.innerHTML = '<div class="modal-icon">?</div><p class="eyebrow">CÓDIGO NO VÁLIDO</p><h2>Revisa tu QR</h2><p class="modal-description">El código no corresponde a este espacio.</p><button class="button button-outline modal-done" id="back-home">Volver a la cajita</button>';
+    dialog.showModal();
+    document.querySelector('#back-home').addEventListener('click', () => { dialog.close(); location.hash = ''; });
+  }
+}
+function savePerson(name) {
+  person = name.trim().slice(0, 40);
+  localStorage.setItem(personKey, person);
+  const storedProgress = localStorage.getItem(progressKey());
+  if (storedProgress === null) {
+    let previousProgress = [];
+    try { previousProgress = JSON.parse(localStorage.getItem('cajita30-redeemed') || '[]'); } catch { previousProgress = []; }
+    redeemed = new Set(previousProgress);
+    localStorage.setItem(progressKey(), JSON.stringify([...redeemed]));
+    if (redeemed.size) {
+      let log = [];
+      try { log = JSON.parse(localStorage.getItem(openingLogKey) || '[]'); } catch { log = []; }
+      for (const day of redeemed) if (!log.some(entry => entry.day === Number(day) && entry.person.toLocaleLowerCase('es') === person.toLocaleLowerCase('es'))) log.push({ person, day: Number(day), openedAt: null, migrated: true });
+      localStorage.setItem(openingLogKey, JSON.stringify(log));
+    }
+  } else loadProgress();
+  updatePersonStatus();
+  renderDays();
+}
+
+grid.addEventListener('click', event => {
+  const card = event.target.closest('[data-day]');
+  if (card) openDay(card.dataset.day);
+});
 document.querySelector('#modal-close').addEventListener('click', () => dialog.close());
 document.querySelector('#code-close').addEventListener('click', () => document.querySelector('#code-dialog').close());
-document.querySelector('#code-form').addEventListener('submit', e => { e.preventDefault(); const raw = document.querySelector('#code-input').value.trim().toUpperCase(); const item = days.find(x => x.code === raw); if (!item) { document.querySelector('#form-error').textContent = 'Mmm, no encuentro ese código. Revisa las letras e inténtalo otra vez.'; return; } document.querySelector('#form-error').textContent = ''; document.querySelector('#code-dialog').close(); openDay(item.day, true); });
-function readHash() { const match = location.hash.match(/^#canjear\/(\d+)(?:\?codigo=([^&]+))?/); if (!match) return; const day = Number(match[1]); const code = decodeURIComponent(match[2] || ''); if (!code) { openDay(day); return; } if (!redeem(code, day)) { content.innerHTML = '<div class="modal-icon">?</div><p class="eyebrow">CÓDIGO NO VÁLIDO</p><h2>Revisa tu QR</h2><p class="modal-description">El código no corresponde a este espacio.</p><button class="button button-outline modal-done" id="back-home">Volver a la cajita</button>'; dialog.showModal(); document.querySelector('#back-home').addEventListener('click', () => { dialog.close(); location.hash = ''; }); } }
+document.querySelector('#code-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const code = document.querySelector('#code-input').value.trim().toUpperCase();
+  const item = days.find(x => x.code === code);
+  if (!item) { document.querySelector('#form-error').textContent = 'Mmm, no encuentro ese código. Revisa las letras e inténtalo otra vez.'; return; }
+  document.querySelector('#form-error').textContent = '';
+  document.querySelector('#code-dialog').close();
+  openDay(item.day, true);
+});
+document.querySelector('#person-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = personInput.value.trim();
+  if (!name) return;
+  savePerson(name);
+  personDialog.close();
+  if (location.hash) readHash();
+});
+document.querySelector('#change-person').addEventListener('click', () => {
+  personInput.value = person;
+  personDialog.showModal();
+  personInput.focus();
+});
+personDialog.addEventListener('cancel', event => { if (!person) event.preventDefault(); });
+loadProgress();
+updatePersonStatus();
 renderDays();
-window.addEventListener('hashchange', readHash); if (location.hash) setTimeout(readHash, 80);
+window.addEventListener('hashchange', () => { if (person) readHash(); });
+if (!person) personDialog.showModal();
+else if (location.hash) setTimeout(readHash, 80);
