@@ -102,6 +102,7 @@ function openDay(day, fromQR = false) {
         <p class="constellation-instruction">Toca las tres estrellas para despertar este cielo.</p>
         <div class="constellation-scene" role="group" aria-label="Constelación interactiva de tres estrellas">
           <div class="sky-aurora" aria-hidden="true"></div>
+          <div class="gravity-lens" aria-hidden="true"><span class="gravity-streak gravity-streak-one"></span><span class="gravity-streak gravity-streak-two"></span><span class="gravity-streak gravity-streak-three"></span></div>
           <div class="planet-horizon" aria-hidden="true"><div class="moon-ridge-back"></div><div class="moon-ridge-front"></div></div>
           <svg class="constellation-lines" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true"><path class="constellation-path" pathLength="1" d="M 96 106 L 200 62 L 304 106 Z" /></svg>
           <button class="constellation-star star-memory" type="button" data-star="memory" aria-label="Primera estrella: un recuerdo" aria-pressed="false"><span>✦</span></button>
