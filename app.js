@@ -67,7 +67,34 @@ function openDay(day, fromQR = false) {
   if (!item) return;
   const unlocked = item.unlocked || redeemed.has(item.day) || fromQR;
   if (unlocked) recordOpening(item.day);
-  content.innerHTML = `<div class="modal-icon">${unlocked ? '✿' : '⌑'}</div><p class="eyebrow">ESPACIO ${String(item.day).padStart(2,'0')} · UNA SORPRESITA</p><h2>${unlocked ? 'Un detallito<br>solo para ti' : 'Este espacio<br>guarda algo bonito'}</h2><p class="modal-description">${unlocked ? 'Aquí pronto aparecerá una sorpresa preparada especialmente para ti. Por ahora, este espacio ya es tuyo.' : 'Escanea el QR de este espacio o escribe su código para descubrir lo que guarda.'}</p>${unlocked ? `<div class="coming-soon"><span>✧</span><p>Una pequeña sorpresa viene en camino</p><small>Este regalito virtual se revelará aquí</small></div><button class="button button-primary modal-done" id="mark-seen">Guardar este momentito <span>♡</span></button>` : `<button class="button button-outline modal-done" id="enter-code">Tengo un código <span>↗</span></button>`}`;
+  const firstLetter = unlocked && item.day === 1;
+  dialog.classList.toggle('letter-modal', firstLetter);
+  if (firstLetter) {
+    content.innerHTML = `
+      <section class="letter-scene" aria-labelledby="first-letter-title">
+        <p class="eyebrow letter-kicker">DÍA 01 · UN MENSAJITO PARA TI</p>
+        <h2 class="letter-title" id="first-letter-title">Una cartita<br><em>para empezar</em></h2>
+        <div class="letter-envelope">
+          <div class="letter-envelope-back"></div>
+          <article class="letter-paper">
+            <span class="letter-paper-mark" aria-hidden="true">✦</span>
+            <p class="letter-to">Para ti, con todo mi amor</p>
+            <p class="letter-copy">Quería que este mes empezara con un detalle hecho pensando en ti. En cada espacio de esta cajita puse un pedacito de mi cariño, de nuestros recuerdos y de todo lo bonito que aún nos espera. No hace falta abrirlos todos hoy; ve a tu ritmo. Solo quería recordarte que haces mis días más lindos. Gracias por estar en mi vida. Te quiero muchísimo.</p>
+            <p class="letter-signature">Con mucho cariño,<br><strong>te quiero.</strong> <span aria-hidden="true">♡</span></p>
+          </article>
+          <div class="letter-envelope-front"></div>
+          <div class="letter-envelope-flap"></div>
+          <span class="letter-seal" aria-hidden="true">♡</span>
+          <span class="letter-sparkle letter-sparkle-one" aria-hidden="true">✦</span>
+          <span class="letter-sparkle letter-sparkle-two" aria-hidden="true">✧</span>
+          <span class="letter-envelope-shadow" aria-hidden="true"></span>
+        </div>
+        <p class="letter-hint">Un pequeño comienzo para este mes tan especial.</p>
+      </section>
+      <button class="button button-primary modal-done first-letter-button" id="mark-seen">Guardar este momentito <span>♡</span></button>`;
+  } else {
+    content.innerHTML = `<div class="modal-icon">${unlocked ? '✿' : '⌑'}</div><p class="eyebrow">ESPACIO ${String(item.day).padStart(2,'0')} · UNA SORPRESITA</p><h2>${unlocked ? 'Un detallito<br>solo para ti' : 'Este espacio<br>guarda algo bonito'}</h2><p class="modal-description">${unlocked ? 'Aquí pronto aparecerá una sorpresa preparada especialmente para ti. Por ahora, este espacio ya es tuyo.' : 'Escanea el QR de este espacio o escribe su código para descubrir lo que guarda.'}</p>${unlocked ? `<div class="coming-soon"><span>✧</span><p>Una pequeña sorpresa viene en camino</p><small>Este regalito virtual se revelará aquí</small></div><button class="button button-primary modal-done" id="mark-seen">Guardar este momentito <span>♡</span></button>` : `<button class="button button-outline modal-done" id="enter-code">Tengo un código <span>↗</span></button>`}`;
+  }
   dialog.showModal();
   document.querySelector('#mark-seen')?.addEventListener('click', () => { recordOpening(item.day); dialog.close(); });
   document.querySelector('#enter-code')?.addEventListener('click', () => { dialog.close(); document.querySelector('#code-dialog').showModal(); });

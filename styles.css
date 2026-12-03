@@ -77,3 +77,36 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:hover{transform:trans
 html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scale(.975)}
 @media(max-width:760px){html.has-scroll-reveal .scroll-reveal{transform:translate3d(0,18px,0);transition-duration:.5s}}
 @media(prefers-reduced-motion:reduce){html.has-scroll-reveal .scroll-reveal{opacity:1;transform:none;filter:none;transition:none;will-change:auto}}
+
+
+/* Sorpresa 1: una carta de bienvenida que sale de un sobre al abrir el día. */
+.letter-modal{width:min(500px,calc(100% - 22px));max-height:90vh;overflow-y:auto;padding:34px 28px}
+.letter-scene{position:relative;animation:letter-scene-in .48s cubic-bezier(.2,.75,.25,1) both}
+.letter-kicker{margin-bottom:8px!important}
+.letter-title{font:500 30px/1.05 'Playfair Display',serif!important;margin:0 0 2px!important;color:#3b2e4d}
+.letter-title em{color:#785da0;font-weight:500}
+.letter-envelope{position:relative;width:min(100%,330px);height:280px;margin:0 auto;perspective:1000px;transform-style:preserve-3d;isolation:isolate;animation:envelope-hover 4.6s ease-in-out 2.55s infinite}
+.letter-envelope-back{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:100%;height:182px;border-radius:12px;background:linear-gradient(145deg,#e9ddf1,#c4add9);box-shadow:0 17px 32px #59416f1c;z-index:1}
+.letter-paper{position:absolute;left:8%;bottom:38px;width:84%;min-height:214px;padding:18px 19px 16px;border:1px solid #eee4d8;border-radius:5px;background:linear-gradient(145deg,#fffefa,#fffaf0);box-shadow:0 9px 22px #45304d16;text-align:left;z-index:2;opacity:0;transform:translateY(78px) scale(.94) rotate(-1.2deg);animation:letter-unfold .92s cubic-bezier(.16,.82,.2,1) .86s forwards}
+.letter-paper-mark{display:block;color:#c8a044;font-size:14px;text-align:right;line-height:1;margin-bottom:5px}
+.letter-to{font:italic 14px 'Playfair Display',serif;color:#775b92;margin:0 0 8px}
+.letter-copy{font:11px/1.58 'DM Sans',sans-serif;color:#5f5763;margin:0;opacity:0;transform:translateY(7px);animation:letter-ink .55s ease 1.57s forwards}
+.letter-signature{font:italic 11px/1.45 'Playfair Display',serif;color:#80649a;margin:8px 0 0;opacity:0;transform:translateY(5px);animation:letter-ink .45s ease 1.86s forwards}
+.letter-signature strong{font-size:14px;font-weight:600}.letter-signature span{color:#c4a044;font-size:15px}
+.letter-envelope-front{position:absolute;left:0;bottom:28px;width:100%;height:182px;border-radius:0 0 12px 12px;background:linear-gradient(150deg,#ddcce9,#c4aed9);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);z-index:3}
+.letter-envelope-flap{position:absolute;left:0;top:70px;width:100%;height:140px;background:linear-gradient(160deg,#c9b2dc,#b59aca);clip-path:polygon(0 0,100% 0,50% 82%);transform-origin:50% 0;transform-style:preserve-3d;backface-visibility:hidden;z-index:4;animation:letter-flap-open .72s cubic-bezier(.2,.75,.25,1) .42s forwards}
+.letter-seal{position:absolute;left:50%;top:137px;z-index:5;width:38px;height:38px;display:grid;place-items:center;transform:translateX(-50%);border:2px solid #fff7d6;border-radius:50%;background:linear-gradient(145deg,#f4d977,#d9b449);color:#fff9df;font:21px 'Playfair Display',serif;box-shadow:0 3px 9px #614a2928;animation:letter-seal-release .32s ease .45s forwards}
+.letter-sparkle{position:absolute;z-index:6;color:#c6a142;font-size:20px;opacity:0;animation:letter-sparkle-pop .65s ease 1.2s both}
+.letter-sparkle-one{left:2%;top:67px}.letter-sparkle-two{right:1%;top:102px;animation-delay:1.42s;font-size:16px;color:#9574b1}
+.letter-envelope-shadow{position:absolute;left:12%;right:12%;bottom:13px;height:16px;border-radius:50%;background:#4f3a5c1c;filter:blur(8px);z-index:0;animation:letter-shadow-breathe 3.8s ease-in-out 1.5s infinite}
+.letter-hint{font:italic 12px 'Playfair Display',serif;color:#928693;margin:0 0 12px;opacity:0;animation:letter-ink .45s ease 1.95s forwards}
+.first-letter-button{animation:letter-ink .45s ease 1.9s both}
+@keyframes letter-scene-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes letter-unfold{0%{opacity:0;transform:translateY(78px) scale(.94) rotate(-1.2deg)}75%{opacity:1;transform:translateY(-39px) scale(1.01) rotate(.3deg)}100%{opacity:1;transform:translateY(-31px) scale(1) rotate(0)}}
+@keyframes letter-flap-open{0%{transform:rotateX(0)}100%{transform:rotateX(-170deg)}}
+@keyframes letter-seal-release{0%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.55)}}
+@keyframes letter-ink{to{opacity:1;transform:translateY(0)}}
+@keyframes letter-sparkle-pop{0%{opacity:0;transform:scale(.45) rotate(-18deg)}45%{opacity:1;transform:scale(1.12) rotate(8deg)}100%{opacity:.72;transform:scale(1) rotate(0)}}
+@keyframes envelope-hover{0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes letter-shadow-breathe{0%,100%{transform:scaleX(1);opacity:.65}50%{transform:scaleX(.88);opacity:.38}}
+@media(max-width:480px){.letter-modal{padding:32px 20px}.letter-envelope{width:min(100%,310px);height:270px}.letter-paper{padding:16px 16px 14px;min-height:210px}.letter-copy{font-size:10.5px;line-height:1.55}.letter-envelope-back,.letter-envelope-front{height:174px}.letter-envelope-front,.letter-envelope-back{bottom:27px}.letter-envelope-flap{top:69px;height:134px}.letter-seal{top:132px}}
