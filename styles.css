@@ -5,3 +5,53 @@
 @media print{.topbar,main>section:not(#codigos),.qr-heading .button,footer,.qr-tip,.download-link{display:none!important}.qr-section{padding:0!important}.qr-heading{margin:0 0 12px!important}.qr-heading h2{font-size:20px}.qr-heading>div>p:not(.eyebrow){display:none}.qr-grid{grid-template-columns:repeat(3,1fr);gap:6px}.qr-card{break-inside:avoid;border:1px solid #aaa;padding:6px;gap:8px}.qr-canvas-wrap{width:68px;height:68px}.qr-canvas-wrap canvas{width:64px!important;height:64px!important}.qr-info code{font-size:10px}}
 
 .footer-profile{width:28px;height:28px;border:1px solid #eee8df;border-radius:50%;background:transparent;color:#8d8192;font:14px 'DM Sans',sans-serif;cursor:pointer;padding:0}.footer-profile:hover{color:#6d528f;border-color:#d7c5e5}
+
+
+/* Movimiento: detalles pequeños alrededor de una cajita que flota y se abre con suavidad. */
+.topbar{animation:soft-arrive .7s ease-out both}
+.brand-mark{display:inline-block;transform-origin:50% 75%;animation:flower-bloom 5s ease-in-out 1s infinite}
+.hero-copy{animation:copy-arrive .85s cubic-bezier(.2,.75,.25,1) both}
+.hero-art{animation:art-arrive 1.05s cubic-bezier(.18,.72,.28,1) .12s both}
+.gift{animation:gift-reverie 7.2s cubic-bezier(.42,0,.3,1) 1.15s infinite;transform-origin:50% 62%}
+.gift-lid{transform-origin:50% 100%;animation:lid-breathe 7.2s ease-in-out 1.15s infinite}
+.bow-left{animation:bow-left-dance 4.8s ease-in-out 1.4s infinite}
+.bow-right{animation:bow-right-dance 4.8s ease-in-out 1.4s infinite}
+.gift-shadow{transform-origin:center;animation:shadow-breathe 7.2s ease-in-out 1.15s infinite}
+.sun-one{animation:sun-glow 6s ease-in-out infinite;transform-origin:center}
+.sun-two{animation:sun-glow 7s ease-in-out 1s infinite;transform-origin:center}
+.orbit-one{animation:orbit-drift 16s ease-in-out infinite alternate}
+.orbit-two{animation:orbit-drift-reverse 19s ease-in-out infinite alternate}
+.art-star{animation:star-sparkle 3.6s ease-in-out infinite;transform-origin:center}
+.star-b{animation-delay:1.05s}.star-c{animation-delay:2s}
+.art-caption{animation:caption-float 5.5s ease-in-out 1s infinite}
+.progress-flower{display:inline-block;animation:flower-bloom 6s ease-in-out infinite}
+.day-card .day-sprig{transition:transform .35s cubic-bezier(.2,.8,.2,1),color .35s}
+.day-card:hover .day-sprig{transform:rotate(-18deg) scale(1.2);color:#a48036}
+.day-card:hover .day-number{transition:transform .35s cubic-bezier(.2,.8,.2,1);transform:translateY(-2px)}
+.button-primary span{display:inline-block;transition:transform .3s ease}
+.button-primary:hover span{transform:translateY(3px)}
+.footer-flower{display:inline-block;animation:flower-bloom 5.8s ease-in-out .5s infinite}
+.qr-card{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s}
+.qr-card:hover{transform:translateY(-3px);border-color:#dfd2e9;box-shadow:0 9px 22px #58447512}
+.qr-canvas-wrap{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.qr-card:hover .qr-canvas-wrap{transform:rotate(-2deg) scale(1.04)}
+.day-card:active{transform:scale(.975)}
+.modal[open]{animation:modal-rise .36s cubic-bezier(.2,.75,.25,1) both}
+@keyframes soft-arrive{from{opacity:0}to{opacity:1}}
+@keyframes copy-arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes art-arrive{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes gift-reverie{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}18%{transform:translateY(-10px) rotate(-2.8deg) scale(1.012)}36%{transform:translateY(-10px) rotate(-2.8deg) scale(1.012)}48%{transform:translateY(-8px) rotate(-3.4deg) scale(1.026)}61%{transform:translateY(-3px) rotate(-5deg) scale(1.008)}78%{transform:translateY(1px) rotate(-4.4deg) scale(.997)}}
+@keyframes gift-reverie-mobile{0%,100%{transform:translateY(0) rotate(-4deg) scale(.8)}18%,36%{transform:translateY(-8px) rotate(-2.8deg) scale(.81)}48%{transform:translateY(-7px) rotate(-3.4deg) scale(.82)}61%{transform:translateY(-2px) rotate(-5deg) scale(.805)}78%{transform:translateY(1px) rotate(-4.4deg) scale(.798)}}
+@keyframes lid-breathe{0%,35%,78%,100%{transform:translateY(0) rotate(0)}47%,61%{transform:translateY(-3px) rotate(-1.1deg)}}
+@keyframes bow-left-dance{0%,35%,78%,100%{transform:rotate(15deg)}47%,61%{transform:rotate(10deg) translateY(-2px)}}
+@keyframes bow-right-dance{0%,35%,78%,100%{transform:rotate(80deg)}47%,61%{transform:rotate(86deg) translateY(-2px)}}
+@keyframes shadow-breathe{0%,100%{transform:scaleX(1);opacity:.75}18%,36%{transform:scaleX(.9);opacity:.48}48%,61%{transform:scaleX(.93);opacity:.55}}
+@keyframes sun-glow{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.045)}}
+@keyframes orbit-drift{from{transform:rotate(-24deg)}to{transform:rotate(-20deg)}}
+@keyframes orbit-drift-reverse{from{transform:rotate(29deg)}to{transform:rotate(25deg)}}
+@keyframes star-sparkle{0%,100%{opacity:.66;transform:scale(.92) rotate(-5deg)}50%{opacity:1;transform:scale(1.12) rotate(8deg)}}
+@keyframes caption-float{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@keyframes flower-bloom{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(8deg) scale(1.08)}}
+@keyframes modal-rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.gift{animation-name:gift-reverie-mobile}.hero-art{animation-delay:.06s}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
