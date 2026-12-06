@@ -89,6 +89,50 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
   );
 }
 
+function GravityWell({ reducedMotion }: { reducedMotion: boolean }) {
+  const lens = useRef<THREE.Group>(null);
+
+  useFrame(({ clock }, delta) => {
+    if (!lens.current || reducedMotion) return;
+    lens.current.rotation.z = THREE.MathUtils.damp(
+      lens.current.rotation.z,
+      Math.sin(clock.elapsedTime * 0.2) * 0.055,
+      1.6,
+      delta,
+    );
+  });
+
+  return (
+    <group ref={lens} position={[0, -1.48, -1.55]} rotation={[1.08, 0.08, 0]}>
+      <mesh castShadow receiveShadow scale={[1, 1, 0.72]}>
+        <sphereGeometry args={[0.46, 48, 32]} />
+        <meshPhysicalMaterial color="#111321" emissive="#35274f" emissiveIntensity={0.72} roughness={0.24} metalness={0.42} clearcoat={1} clearcoatRoughness={0.12} />
+      </mesh>
+      <mesh rotation={[0, 0, 0]} castShadow receiveShadow>
+        <torusGeometry args={[0.82, 0.075, 18, 144]} />
+        <meshPhysicalMaterial color="#f0d28a" emissive="#ca8df1" emissiveIntensity={1.15} roughness={0.2} metalness={0.58} clearcoat={0.9} />
+      </mesh>
+      <mesh rotation={[0, 0, 0.12]}>
+        <torusGeometry args={[1.12, 0.026, 12, 160]} />
+        <meshStandardMaterial color="#d9c5ff" emissive="#9276dc" emissiveIntensity={0.8} metalness={0.65} roughness={0.28} transparent opacity={0.82} />
+      </mesh>
+      <mesh rotation={[0, 0, -0.1]}>
+        <torusGeometry args={[1.42, 0.014, 10, 160]} />
+        <meshBasicMaterial color="#ffe9b1" transparent opacity={0.62} />
+      </mesh>
+      <pointLight position={[0, 0, 0.5]} intensity={3.5} distance={4.5} color="#c8a4ff" />
+      <mesh position={[-1.75, 0.02, 0.28]} castShadow>
+        <icosahedronGeometry args={[0.13, 1]} />
+        <meshStandardMaterial color="#d9d0ec" roughness={0.82} metalness={0.12} />
+      </mesh>
+      <mesh position={[1.9, -0.12, -0.2]} castShadow>
+        <sphereGeometry args={[0.09, 24, 20]} />
+        <meshStandardMaterial color="#ffe0a0" emissive="#d2a763" emissiveIntensity={0.5} roughness={0.36} />
+      </mesh>
+    </group>
+  );
+}
+
 function SceneWorld({ lit, onActivate, reducedMotion }: {
   lit: Set<StarKey>;
   onActivate: (key: StarKey) => void;
@@ -126,6 +170,8 @@ function SceneWorld({ lit, onActivate, reducedMotion }: {
       <directionalLight position={[-4, 7, 7]} intensity={2.15} color="#fff2d2" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.00035} />
       <pointLight position={[0, 1.5, 4]} intensity={12} distance={15} color="#a993ff" />
       <pointLight position={[3, -0.2, 2]} intensity={7} distance={10} color="#f6c66e" />
+
+      <GravityWell reducedMotion={reducedMotion} />
 
       {/* Trazos de constelación planos: no pertenecen al grupo que recibe parallax 3D. */}
       <Line points={[[-sideX, 0.58, 0.75], [0, 1.65, 0.75], [sideX, 0.58, 0.75]]} color="#e1d5ff" lineWidth={1.05} transparent opacity={0.82} />
