@@ -9,6 +9,7 @@ const personKey = 'cajita30-person-name';
 const openingLogKey = 'cajita30-openings-by-person';
 let person = localStorage.getItem(personKey) || '';
 let redeemed = new Set();
+let constellationRoot = null;
 
 function personSlug(name = person) { return encodeURIComponent(name.trim().toLocaleLowerCase('es')); }
 function progressKey(name = person) { return `cajita30-redeemed:${personSlug(name)}`; }
@@ -69,6 +70,8 @@ function openDay(day, fromQR = false) {
   if (unlocked) recordOpening(item.day);
   const firstLetter = unlocked && item.day === 1;
   const secondConstellation = unlocked && item.day === 2;
+  constellationRoot?.unmount();
+  constellationRoot = null;
   dialog.classList.toggle('letter-modal', firstLetter);
   dialog.classList.toggle('constellation-modal', secondConstellation);
   if (firstLetter) {
@@ -100,17 +103,7 @@ function openDay(day, fromQR = false) {
         <p class="eyebrow constellation-kicker">DÍA 02 · CIELO DE INVIERNO</p>
         <h2 class="constellation-title" id="constellation-title">La constelación<br><em>de diciembre</em></h2>
         <p class="constellation-instruction">Toca las tres estrellas para despertar este cielo.</p>
-        <div class="constellation-scene" role="group" aria-label="Constelación interactiva de tres estrellas">
-          <div class="sky-aurora" aria-hidden="true"></div>
-          <div class="gravity-lens" aria-hidden="true"><span class="gravity-streak gravity-streak-one"></span><span class="gravity-streak gravity-streak-two"></span><span class="gravity-streak gravity-streak-three"></span></div>
-          <div class="planet-horizon" aria-hidden="true"><div class="moon-ridge-back"></div><div class="moon-ridge-front"></div></div>
-          <svg class="constellation-lines" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden="true"><path class="constellation-path" pathLength="1" d="M 96 106 L 200 62 L 304 106 Z" /></svg>
-          <button class="constellation-star star-memory" type="button" data-star="memory" aria-label="Primera estrella: un recuerdo" aria-pressed="false"><span>✦</span></button>
-          <button class="constellation-star star-admiration" type="button" data-star="admiration" aria-label="Segunda estrella: algo que admiro" aria-pressed="false"><span>✦</span></button>
-          <button class="constellation-star star-wish" type="button" data-star="wish" aria-label="Tercera estrella: un deseo bonito" aria-pressed="false"><span>✦</span></button>
-          <span class="constellation-heart" aria-hidden="true">♡</span>
-          <span class="constellation-scene-caption">una pequeña luz para cada día</span>
-        </div>
+        <div class="constellation-scene" id="constellation-scene-root" role="group" aria-label="Constelación interactiva de tres estrellas"><p class="constellation-loading" role="status">Preparando el cielo de diciembre…</p></div>
         <div class="constellation-discovery"><p id="constellation-note" aria-live="polite">Elige una estrella y descubre lo que guarda.</p><span id="constellation-count">0 de 3 luces</span></div>
       </section>
       <button class="button button-primary modal-done constellation-done" id="mark-seen">Guardar este momentito <span>♡</span></button>`;
@@ -123,25 +116,26 @@ function openDay(day, fromQR = false) {
     const scene = content.querySelector('.constellation-scene');
     const note = content.querySelector('#constellation-note');
     const count = content.querySelector('#constellation-count');
-    content.querySelectorAll('.constellation-star').forEach(star => {
-      star.addEventListener('click', () => {
-        const key = star.dataset.star;
-        if (discovered.has(key)) return;
+    Promise.all([import('react'), import('react-dom/client'), import('./ConstellationScene')]).then(([React, ReactDOM, sceneModule]) => {
+      if (!scene.isConnected || !dialog.open) return;
+      constellationRoot = ReactDOM.createRoot(scene);
+      constellationRoot.render(React.createElement(sceneModule.ConstellationScene, { onStar: (key, total) => {
         discovered.add(key);
-        star.classList.add('is-lit');
-        star.setAttribute('aria-pressed', 'true');
         note.classList.remove('is-showing');
         window.requestAnimationFrame(() => {
-          note.textContent = discovered.size === 3 ? 'Tres luces reunidas: una historia que sigue brillando.' : notes[key];
+          note.textContent = total === 3 ? 'Tres luces reunidas: una historia que sigue brillando.' : notes[key];
           note.classList.add('is-showing');
         });
-        count.textContent = `${discovered.size} de 3 luces`;
-        if (discovered.size === 3) scene.classList.add('is-complete');
-      });
+        count.textContent = `${total} de 3 luces`;
+        if (total === 3) scene.classList.add('is-complete');
+      } }));
+    }).catch(() => {
+      if (scene.isConnected) scene.innerHTML = '<p class="webgl-fallback" role="alert">No se pudo iniciar el escenario 3D. Prueba a volver a abrir esta sorpresa.</p>';
     });
   } else {
-    content.innerHTML = `<div class="modal-icon">${unlocked ? '✿' : '⌑'}</div><p class="eyebrow">ESPACIO ${String(item.day).padStart(2,'0')} · UNA SORPRESITA</p><h2>${unlocked ? 'Un detallito<br>solo para ti' : 'Este espacio<br>guarda algo bonito'}</h2><p class="modal-description">${unlocked ? 'Aquí pronto aparecerá una sorpresa preparada especialmente para ti. Por ahora, este espacio ya es tuyo.' : 'Escanea el QR de este espacio o escribe su código para descubrir lo que guarda.'}</p>${unlocked ? `<div class="coming-soon"><span>✧</span><p>Una pequeña sorpresa viene en camino</p><small>Este regalito virtual se revelará aquí</small></div><button class="button button-primary modal-done" id="mark-seen">Guardar este momentito <span>♡</span></button>` : `<button class="button button-outline modal-done" id="enter-code">Tengo un código <span>↗</span></button>`}`;
+    content.innerHTML = `<div class="modal-icon">${unlocked ? '✿' : '⌑'}</div><p class="eyebrow">ESPACIO ${String(item.day).padStart(2,'0')} · UNA SORPRESITA</p><h2 id="surprise-title">${unlocked ? 'Un detallito<br>solo para ti' : 'Este espacio<br>guarda algo bonito'}</h2><p class="modal-description">${unlocked ? 'Aquí pronto aparecerá una sorpresa preparada especialmente para ti. Por ahora, este espacio ya es tuyo.' : 'Escanea el QR de este espacio o escribe su código para descubrir lo que guarda.'}</p>${unlocked ? `<div class="coming-soon"><span>✧</span><p>Una pequeña sorpresa viene en camino</p><small>Este regalito virtual se revelará aquí</small></div><button class="button button-primary modal-done" id="mark-seen">Guardar este momentito <span>♡</span></button>` : `<button class="button button-outline modal-done" id="enter-code">Tengo un código <span>↗</span></button>`}`;
   }
+  dialog.setAttribute('aria-labelledby', firstLetter ? 'first-letter-title' : secondConstellation ? 'constellation-title' : 'surprise-title');
   dialog.showModal();
   document.querySelector('#mark-seen')?.addEventListener('click', () => { recordOpening(item.day); dialog.close(); });
   document.querySelector('#enter-code')?.addEventListener('click', () => { dialog.close(); document.querySelector('#code-dialog').showModal(); });
@@ -159,7 +153,8 @@ function readHash() {
   const code = decodeURIComponent(match[2] || '');
   if (!code) { openDay(day); return; }
   if (!redeem(code, day)) {
-    content.innerHTML = '<div class="modal-icon">?</div><p class="eyebrow">CÓDIGO NO VÁLIDO</p><h2>Revisa tu QR</h2><p class="modal-description">El código no corresponde a este espacio.</p><button class="button button-outline modal-done" id="back-home">Volver a la cajita</button>';
+    content.innerHTML = '<div class="modal-icon">?</div><p class="eyebrow">CÓDIGO NO VÁLIDO</p><h2 id="invalid-code-title">Revisa tu QR</h2><p class="modal-description">El código no corresponde a este espacio.</p><button class="button button-outline modal-done" id="back-home">Volver a la cajita</button>';
+    dialog.setAttribute('aria-labelledby', 'invalid-code-title');
     dialog.showModal();
     document.querySelector('#back-home').addEventListener('click', () => { dialog.close(); location.hash = ''; });
   }
@@ -188,6 +183,7 @@ grid.addEventListener('click', event => {
   if (card) openDay(card.dataset.day);
 });
 document.querySelector('#modal-close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => { constellationRoot?.unmount(); constellationRoot = null; });
 document.querySelector('#code-close').addEventListener('click', () => document.querySelector('#code-dialog').close());
 document.querySelector('#code-form').addEventListener('submit', event => {
   event.preventDefault();

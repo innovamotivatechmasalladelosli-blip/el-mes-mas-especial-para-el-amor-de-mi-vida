@@ -211,3 +211,39 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scal
 @media(max-width:760px){.constellation-modal[open]{padding: max(18px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}.constellation-modal #modal-content{gap:6px}.constellation-modal .constellation-content{grid-template-rows:auto auto auto minmax(230px,1fr) auto;gap:5px}.constellation-modal .constellation-title{font-size:clamp(26px,4.2vh,36px)!important}.constellation-modal .constellation-scene{max-height:56vh;min-height:230px;border-radius:42% 42% 5% 5% / 8% 8% 3% 3%}.constellation-modal .constellation-discovery{width:min(100%,680px)}.constellation-modal .constellation-star{width:46px;height:46px}}
 @media(max-height:680px){.constellation-modal[open]{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}.constellation-modal #modal-content{gap:4px}.constellation-modal .constellation-content{grid-template-rows:auto auto auto minmax(190px,1fr) auto;gap:3px}.constellation-modal .constellation-title{font-size:clamp(24px,6vh,36px)!important}.constellation-modal .constellation-scene{max-height:48vh;min-height:190px}.constellation-modal .constellation-done{padding:11px 18px}}
 @media(prefers-reduced-motion:reduce){.constellation-modal::before,.constellation-modal::after,.constellation-modal .gravity-lens,.constellation-modal .gravity-streak,.constellation-modal .constellation-scene::before{animation:none}.constellation-modal .constellation-scene{animation:none}.constellation-modal .constellation-path{stroke-dashoffset:0}}
+
+
+/* Canvas React/Three — la geometría se renderiza en WebGL; los controles 2D siguen siendo accesibles. */
+.r3f-constellation{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.r3f-constellation canvas{position:absolute!important;inset:0;display:block;width:100%!important;height:100%!important;outline:none}
+.r3f-hotspots{position:absolute;inset:0;z-index:6;pointer-events:none}
+.r3f-star-hit{position:absolute;display:grid;place-items:center;width:56px;height:56px;padding:0;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;color:#fff0c1;pointer-events:auto;cursor:pointer;touch-action:manipulation;outline:none}
+.r3f-star-hit span{opacity:.08;font-size:21px;text-shadow:0 0 10px #fff1c5,0 0 24px #d7c5ff;transition:opacity .2s,transform .2s}
+.r3f-star-hit:hover span,.r3f-star-hit:focus-visible span,.r3f-star-hit.is-lit span{opacity:.88;transform:scale(1.2)}
+.r3f-star-hit:focus-visible{outline:2px solid #fff0bd;outline-offset:1px;box-shadow:0 0 0 6px #fff4c32e}
+.r3f-caption{position:absolute;z-index:5;left:0;right:0;bottom:clamp(14px,4vh,32px);color:#fff6ff;text-align:center;font:italic 12px 'Playfair Display',serif;letter-spacing:.7px;text-shadow:0 2px 16px #0a0d1e;pointer-events:none}
+.r3f-completion-heart{position:absolute;z-index:4;left:50%;top:47%;color:#ffe8a2;font:clamp(33px,5vh,54px)/1 'Playfair Display',serif;text-shadow:0 0 13px #ffe8a2,0 0 35px #ffca8173;transform:translate(-50%,-50%);pointer-events:none}
+.webgl-fallback{position:absolute;z-index:2;left:50%;top:50%;width:min(80%,430px);transform:translate(-50%,-50%);padding:13px 16px;border:1px solid #ffffff2b;border-radius:14px;background:#111528df;color:#f4edf9;text-align:center;font:12px/1.55 'DM Sans',sans-serif;backdrop-filter:blur(8px)}
+@media(max-width:760px){.r3f-star-hit{width:52px;height:52px}.r3f-caption{font-size:11px}.r3f-completion-heart{top:48%}}
+@media(prefers-reduced-motion:reduce){.r3f-star-hit span{transition:none}}
+
+.constellation-loading{position:absolute;z-index:4;top:50%;left:50%;margin:0;transform:translate(-50%,-50%);color:#e9e2f7;font:italic 14px 'Playfair Display',serif;text-shadow:0 0 15px #a98bd5;text-align:center;animation:soft-arrive .45s ease both}
+
+
+/* Pantallas bajas: conservar el modo inmersivo y permitir llegar al botón sin recortar contenido. */
+@media(max-height:560px){
+  .constellation-modal[open]{justify-content:flex-start;overflow-x:hidden;overflow-y:auto;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  .constellation-modal #modal-content{height:auto;min-height:0;flex:0 0 auto;justify-content:flex-start;padding-top:32px}
+  .constellation-modal .constellation-content{height:auto;min-height:0;flex:0 0 auto;grid-template-rows:auto auto auto minmax(124px,32vh) auto;gap:4px}
+  .constellation-modal .constellation-scene{height:32vh;min-height:124px;max-height:210px}
+  .constellation-modal .constellation-instruction{font-size:11px}
+  .constellation-modal .constellation-discovery{min-height:42px}
+  .constellation-modal .constellation-done{flex:0 0 auto;align-self:center;margin:0 auto 16px}
+}
+@media(max-height:390px){
+  .constellation-modal #modal-content{padding-top:36px}
+  .constellation-modal .constellation-kicker{font-size:8px}
+  .constellation-modal .constellation-title{font-size:clamp(24px,7vh,30px)!important}
+  .constellation-modal .constellation-content{grid-template-rows:auto auto auto clamp(112px,32vh,145px) auto}
+  .constellation-modal .constellation-scene{height:clamp(112px,32vh,145px);min-height:112px}
+}

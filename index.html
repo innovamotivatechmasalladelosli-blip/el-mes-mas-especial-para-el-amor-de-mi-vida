@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#fff8dc" />
   <meta name="description" content="Treinta pequeñas sorpresas hechas con cariño." />
   <title>Una cajita para ti</title>
-  <link rel="stylesheet" href="./styles.css?v=20261203g" />
-  <script src="./app.js?v=20261203g" defer></script>
+  <script type="module" crossorigin src="./assets/index-DfWic9JL.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cvlr4v2a.css">
 </head>
 <body>
   <header class="topbar">
@@ -44,18 +44,18 @@
 
   <footer><span class="footer-flower">✿</span><p>una cajita hecha con cariño</p><button class="footer-profile" id="change-person" type="button" aria-label="Cambiar persona" title="Cambiar persona"><span aria-hidden="true">✎</span></button></footer>
 
-  <dialog id="redeem-dialog" class="modal">
+  <dialog id="redeem-dialog" class="modal" aria-label="Sorpresa">
     <button class="modal-close" id="modal-close" aria-label="Cerrar">×</button>
     <div id="modal-content"></div>
   </dialog>
 
-  <dialog id="code-dialog" class="modal code-modal">
+  <dialog id="code-dialog" class="modal code-modal" aria-labelledby="code-dialog-title">
     <button class="modal-close" id="code-close" aria-label="Cerrar">×</button>
-    <div class="modal-icon">✧</div><p class="eyebrow">TU CÓDIGO ESPECIAL</p><h2>¿Qué espacio<br>vamos a abrir?</h2><p class="modal-description">Escribe el código que viene con tu regalito.</p>
+    <div class="modal-icon">✧</div><p class="eyebrow">TU CÓDIGO ESPECIAL</p><h2 id="code-dialog-title">¿Qué espacio<br>vamos a abrir?</h2><p class="modal-description">Escribe el código que viene con tu regalito.</p>
     <form id="code-form"><label class="sr-only" for="code-input">Código de canje</label><input id="code-input" autocomplete="off" placeholder="Ej. LUZ-07-K4M9" /><button class="button button-primary" type="submit">Canjear sorpresa <span>♡</span></button><p class="form-error" id="form-error" role="alert"></p></form>
   </dialog>
-  <dialog id="person-dialog" class="modal code-modal">
-    <div class="modal-icon">♡</div><p class="eyebrow">REGISTRO DE ESTE DISPOSITIVO</p><h2>¿Quién va a abrir<br>la cajita?</h2><p class="modal-description">Escribe el nombre para guardar aquí las sorpresas que abra esta persona. Este registro se queda en este navegador y dispositivo.</p>
+  <dialog id="person-dialog" class="modal code-modal" aria-labelledby="person-dialog-title">
+    <div class="modal-icon">♡</div><p class="eyebrow">REGISTRO DE ESTE DISPOSITIVO</p><h2 id="person-dialog-title">¿Quién va a abrir<br>la cajita?</h2><p class="modal-description">Escribe el nombre para guardar aquí las sorpresas que abra esta persona. Este registro se queda en este navegador y dispositivo.</p>
     <form id="person-form"><label class="sr-only" for="person-input">Nombre de la persona</label><input id="person-input" maxlength="40" autocomplete="name" placeholder="Tu nombre" required /><button class="button button-primary" type="submit">Guardar nombre <span>♡</span></button></form>
   </dialog>
 </body>
