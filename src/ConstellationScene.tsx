@@ -73,16 +73,14 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
   return (
     <group ref={group} position={[x, definition.y, 0.45]}>
       <mesh
-        geometry={starGeometry}
-        castShadow
         onClick={activate}
         onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = ''; }}
       >
-        <meshStandardMaterial ref={material} color={lit ? '#ffe7a0' : '#f5d78a'} emissive={lit ? '#ffca60' : '#b49ce9'} emissiveIntensity={lit ? 2.9 : 0.95} metalness={0.68} roughness={0.22} />
+        <meshStandardMaterial ref={material} color={lit ? '#ffe7a0' : '#f5d78a'} emissive={lit ? '#ffca60' : '#b49ce9'} emissiveIntensity={lit ? 3.2 : 1.35} metalness={0.12} roughness={0.35} />
       </mesh>
-      <mesh scale={1.55}>
-        <sphereGeometry args={[0.36, 24, 24]} />
+      <mesh scale={2.4}>
+        <sphereGeometry args={[0.24, 32, 24]} />
         <meshBasicMaterial color={lit ? '#fff0c4' : '#c8b3ff'} transparent opacity={lit ? 0.12 : 0.075} depthWrite={false} />
       </mesh>
       {!reducedMotion && <Sparkles count={10} scale={1.35} size={2.6} speed={0.22} color={lit ? '#ffe6a4' : '#d9cbff'} />}
@@ -97,13 +95,26 @@ function PanoramaSphere({ rotationTarget }: { rotationTarget: { current: number 
     const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 1024;
     const ctx = canvas.getContext('2d'); if (!ctx) return;
     const sky = ctx.createLinearGradient(0, 0, 0, 1024);
-    sky.addColorStop(0, '#050915'); sky.addColorStop(.48, '#101a32'); sky.addColorStop(1, '#070b18');
+    sky.addColorStop(0, '#080b1a'); sky.addColorStop(.48, '#111329'); sky.addColorStop(1, '#070b19');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, 2048, 1024);
-    const nebula = ctx.createRadialGradient(1024, 520, 20, 1024, 520, 700);
-    nebula.addColorStop(0, 'rgba(126,145,194,.18)'); nebula.addColorStop(.55, 'rgba(75,91,143,.11)'); nebula.addColorStop(1, 'rgba(28,40,77,0)');
-    ctx.fillStyle = nebula; ctx.fillRect(0, 0, 2048, 1024);
+    // Nebulosa ilustrada y muy suave, integrada en el panorama, no una foto granulada.
+    ctx.save(); ctx.translate(1024, 512); ctx.rotate(-.27);
+    const band = ctx.createLinearGradient(0, -390, 0, 390);
+    band.addColorStop(0, 'rgba(119,102,180,0)'); band.addColorStop(.36, 'rgba(97,104,174,.035)');
+    band.addColorStop(.52, 'rgba(169,143,210,.13)'); band.addColorStop(.68, 'rgba(94,117,177,.055)'); band.addColorStop(1, 'rgba(88,93,152,0)');
+    ctx.fillStyle = band; ctx.fillRect(-1250, -430, 2500, 860); ctx.restore();
+    const haze=(x:number,y:number,r:number,color:string)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)};
+    haze(610,390,430,'rgba(115,110,192,.10)'); haze(1450,615,500,'rgba(95,124,186,.085)'); haze(1040,520,310,'rgba(191,155,212,.055)');
     let seed=20261207; const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-    for(let i=0;i<2200;i++){const x=rand()*2048,y=rand()*1024,r=.35+rand()*1.25,a=.25+rand()*.65;ctx.beginPath();ctx.fillStyle=`rgba(${rand()>.75?'255,229,184':'220,231,255'},${a})`;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    for(let i=0;i<760;i++){
+      const x=rand()*2048, axis=430+(x-1024)*-.27, spread=rand()*2-1;
+      const y=Math.max(0,Math.min(1024,axis+spread*(90+rand()*170)));
+      const r=.45+Math.pow(rand(),3)*2.0, alpha=.28+rand()*.48;
+      if(r>1.7){const glow=ctx.createRadialGradient(x,y,0,x,y,r*6);glow.addColorStop(0,`rgba(205,198,255,${alpha*.24})`);glow.addColorStop(1,'rgba(190,180,255,0)');ctx.fillStyle=glow;ctx.fillRect(x-r*6,y-r*6,r*12,r*12)}
+      ctx.beginPath();ctx.fillStyle=`rgba(${rand()>.82?'255,225,192':'218,224,255'},${alpha})`;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    }
+    // Cuatro puntos de referencia discretos en el resto del cielo 360.
+    for(let i=0;i<330;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.fillStyle=`rgba(212,221,255,${.18+rand()*.28})`;ctx.arc(x,y,.45+rand()*.65,0,Math.PI*2);ctx.fill()}
     const t=new THREE.CanvasTexture(canvas); t.colorSpace=THREE.SRGBColorSpace; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true; setTexture(t);
     return ()=>t.dispose();
   }, []);
