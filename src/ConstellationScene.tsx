@@ -11,9 +11,9 @@ type StarDefinition = { key: StarKey; label: string; x: number; y: number; phase
 
 const starData: StarDefinition[] = [
   // Las tres luces interactivas forman el cinturón de Orión.
-  { key: 'memory', label: 'Primera estrella: cinturón de Orión', x: -0.48, y: 0.08, phase: 0.2 },
-  { key: 'admiration', label: 'Segunda estrella: cinturón de Orión', x: 0, y: 0, phase: 1.7 },
-  { key: 'wish', label: 'Tercera estrella: cinturón de Orión', x: 0.48, y: -0.08, phase: 3.1 },
+  { key: 'memory', label: 'Alnitak, estrella del cinturón de Orión', x: -0.31, y: 0.12, phase: 0.2 },
+  { key: 'admiration', label: 'Alnilam, estrella central del cinturón de Orión', x: 0, y: 0.06, phase: 1.7 },
+  { key: 'wish', label: 'Mintaka, estrella del cinturón de Orión', x: 0.31, y: 0, phase: 3.1 },
 ];
 
 const starGeometry = (() => {
@@ -43,7 +43,7 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
 }) {
   const group = useRef<THREE.Group>(null);
   const baseY = useRef(definition.y);
-  const x = definition.x * 1.8;
+  const x = definition.x;
   const material = useRef<THREE.MeshStandardMaterial>(null);
 
   useFrame(({ clock }, delta) => {
@@ -162,12 +162,16 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
 
       <group ref={parallax}>
         {[
-          [-1.22, 0.95], [-1.48, -0.72], [1.48, -0.72], [1.22, 0.95],
-        ].map(([x, y], index) => (
-          <mesh key={`orion-outline-${index}`} position={[x * Math.min(aspect * 1.66, 3.45) / 1.45, y, 0.35]}>
-            <sphereGeometry args={[index === 0 ? 0.075 : 0.055, 16, 12]} />
-            <meshBasicMaterial color={index === 0 ? '#ffd8b0' : '#e5e9ff'} />
-          </mesh>
+          { x: 0, y: 1.52, color: '#e7e6ff', size: .46 }, // Meissa, cabeza
+          { x: -1.05, y: .91, color: '#ffc08c', size: .72 }, // Betelgeuse, hombro
+          { x: 1.02, y: .98, color: '#c9e0ff', size: .56 }, // Bellatrix, hombro
+          { x: -.83, y: -1.22, color: '#c9ddff', size: .68 }, // Rigel, pie
+          { x: .79, y: -1.08, color: '#dce4ff', size: .49 }, // Saiph, pie
+        ].map((star, index) => (
+          <group key={`orion-star-${index}`} position={[star.x, star.y, .46]} scale={star.size}>
+            <mesh geometry={starGeometry}><meshBasicMaterial color={star.color} /></mesh>
+            <mesh scale={1.8}><sphereGeometry args={[.2, 20, 16]} /><meshBasicMaterial color={star.color} transparent opacity={.08} depthWrite={false} /></mesh>
+          </group>
         ))}
         {starData.map((definition) => (
           <Star key={definition.key} definition={definition} aspect={aspect} lit={lit.has(definition.key)} onActivate={() => onActivate(definition.key)} reducedMotion={reducedMotion} />
