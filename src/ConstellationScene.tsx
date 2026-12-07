@@ -3,16 +3,17 @@ import { ContactShadows, Line, OrthographicCamera, Sparkles } from '@react-three
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type { ThreeEvent } from '@react-three/fiber';
 import gsap from 'gsap';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 type StarKey = 'memory' | 'admiration' | 'wish';
 type StarDefinition = { key: StarKey; label: string; x: number; y: number; phase: number };
 
 const starData: StarDefinition[] = [
-  { key: 'memory', label: 'Primera estrella: un recuerdo', x: -1, y: 0.58, phase: 0.2 },
-  { key: 'admiration', label: 'Segunda estrella: algo que admiro', x: 0, y: 1.65, phase: 1.7 },
-  { key: 'wish', label: 'Tercera estrella: un deseo bonito', x: 1, y: 0.58, phase: 3.1 },
+  // Las tres luces interactivas forman el cinturón de Orión.
+  { key: 'memory', label: 'Primera estrella: cinturón de Orión', x: -0.48, y: 0.08, phase: 0.2 },
+  { key: 'admiration', label: 'Segunda estrella: cinturón de Orión', x: 0, y: 0, phase: 1.7 },
+  { key: 'wish', label: 'Tercera estrella: cinturón de Orión', x: 0.48, y: -0.08, phase: 3.1 },
 ];
 
 const starGeometry = (() => {
@@ -89,54 +90,33 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
   );
 }
 
-function GravityWell({ reducedMotion }: { reducedMotion: boolean }) {
-  const lens = useRef<THREE.Group>(null);
-
-  useFrame(({ clock }, delta) => {
-    if (!lens.current || reducedMotion) return;
-    lens.current.rotation.z = THREE.MathUtils.damp(
-      lens.current.rotation.z,
-      Math.sin(clock.elapsedTime * 0.2) * 0.055,
-      1.6,
-      delta,
-    );
-  });
-
-  return (
-    <group ref={lens} position={[0, -1.48, -1.55]} rotation={[1.08, 0.08, 0]}>
-      <mesh castShadow receiveShadow scale={[1, 1, 0.72]}>
-        <sphereGeometry args={[0.46, 48, 32]} />
-        <meshPhysicalMaterial color="#111321" emissive="#35274f" emissiveIntensity={0.72} roughness={0.24} metalness={0.42} clearcoat={1} clearcoatRoughness={0.12} />
-      </mesh>
-      <mesh rotation={[0, 0, 0]} castShadow receiveShadow>
-        <torusGeometry args={[0.82, 0.075, 18, 144]} />
-        <meshPhysicalMaterial color="#f0d28a" emissive="#ca8df1" emissiveIntensity={1.15} roughness={0.2} metalness={0.58} clearcoat={0.9} />
-      </mesh>
-      <mesh rotation={[0, 0, 0.12]}>
-        <torusGeometry args={[1.12, 0.026, 12, 160]} />
-        <meshStandardMaterial color="#d9c5ff" emissive="#9276dc" emissiveIntensity={0.8} metalness={0.65} roughness={0.28} transparent opacity={0.82} />
-      </mesh>
-      <mesh rotation={[0, 0, -0.1]}>
-        <torusGeometry args={[1.42, 0.014, 10, 160]} />
-        <meshBasicMaterial color="#ffe9b1" transparent opacity={0.62} />
-      </mesh>
-      <pointLight position={[0, 0, 0.5]} intensity={3.5} distance={4.5} color="#c8a4ff" />
-      <mesh position={[-1.75, 0.02, 0.28]} castShadow>
-        <icosahedronGeometry args={[0.13, 1]} />
-        <meshStandardMaterial color="#d9d0ec" roughness={0.82} metalness={0.12} />
-      </mesh>
-      <mesh position={[1.9, -0.12, -0.2]} castShadow>
-        <sphereGeometry args={[0.09, 24, 20]} />
-        <meshStandardMaterial color="#ffe0a0" emissive="#d2a763" emissiveIntensity={0.5} roughness={0.36} />
-      </mesh>
-    </group>
-  );
+function PanoramaSphere({ rotationTarget }: { rotationTarget: { current: number } }) {
+  const sphere = useRef<THREE.Mesh>(null);
+  const [texture, setTexture] = useState<THREE.CanvasTexture | null>(null);
+  useEffect(() => {
+    const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 1024;
+    const ctx = canvas.getContext('2d'); if (!ctx) return;
+    const sky = ctx.createLinearGradient(0, 0, 0, 1024);
+    sky.addColorStop(0, '#050915'); sky.addColorStop(.48, '#101a32'); sky.addColorStop(1, '#070b18');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, 2048, 1024);
+    const nebula = ctx.createRadialGradient(1024, 520, 20, 1024, 520, 700);
+    nebula.addColorStop(0, 'rgba(126,145,194,.18)'); nebula.addColorStop(.55, 'rgba(75,91,143,.11)'); nebula.addColorStop(1, 'rgba(28,40,77,0)');
+    ctx.fillStyle = nebula; ctx.fillRect(0, 0, 2048, 1024);
+    let seed=20261207; const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+    for(let i=0;i<2200;i++){const x=rand()*2048,y=rand()*1024,r=.35+rand()*1.25,a=.25+rand()*.65;ctx.beginPath();ctx.fillStyle=`rgba(${rand()>.75?'255,229,184':'220,231,255'},${a})`;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+    const t=new THREE.CanvasTexture(canvas); t.colorSpace=THREE.SRGBColorSpace; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true; setTexture(t);
+    return ()=>t.dispose();
+  }, []);
+  useFrame((_, delta) => { if (sphere.current) sphere.current.rotation.y=THREE.MathUtils.damp(sphere.current.rotation.y,rotationTarget.current,3.4,delta); });
+  if (!texture) return null;
+  return <mesh ref={sphere} renderOrder={-10}><sphereGeometry args={[58,72,48]}/><meshBasicMaterial map={texture} side={THREE.BackSide} toneMapped={false} depthWrite={false}/></mesh>;
 }
 
-function SceneWorld({ lit, onActivate, reducedMotion }: {
+function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
   lit: Set<StarKey>;
   onActivate: (key: StarKey) => void;
   reducedMotion: boolean;
+  panTarget: { current: number };
 }) {
   const parallax = useRef<THREE.Group>(null);
   const { camera, size } = useThree();
@@ -165,37 +145,19 @@ function SceneWorld({ lit, onActivate, reducedMotion }: {
   return (
     <>
       <OrthographicCamera makeDefault position={[0, 0, 12]} near={0.1} far={80} zoom={1} />
-      <ambientLight intensity={0.72} color="#c8c0ef" />
-      <hemisphereLight args={['#dad4ff', '#28344c', 1.1]} />
-      <directionalLight position={[-4, 7, 7]} intensity={2.15} color="#fff2d2" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.00035} />
-      <pointLight position={[0, 1.5, 4]} intensity={12} distance={15} color="#a993ff" />
-      <pointLight position={[3, -0.2, 2]} intensity={7} distance={10} color="#f6c66e" />
-
-      <GravityWell reducedMotion={reducedMotion} />
+      <PanoramaSphere rotationTarget={panTarget} />
+      <ambientLight intensity={0.9} color="#c8c0ef" />
+      <pointLight position={[0, 0, 7]} intensity={2.2} distance={16} color="#d7d2ff" />
 
       {/* Trazos de constelación planos: no pertenecen al grupo que recibe parallax 3D. */}
       <Line points={[[-sideX, 0.58, 0.75], [0, 1.65, 0.75], [sideX, 0.58, 0.75]]} color="#e1d5ff" lineWidth={1.05} transparent opacity={0.82} />
       <Line points={[[-sideX, 0.58, 0.75], [0, 0.58, 0.75], [sideX, 0.58, 0.75]]} color="#e1d5ff" lineWidth={1.05} transparent opacity={0.64} />
 
       <group ref={parallax}>
-        <Sparkles count={72} scale={[Math.max(10, aspect * 6.4), 6, 4]} size={1.8} speed={reducedMotion ? 0 : 0.12} color="#d5ccff" position={[0, 0.1, -2.8]} />
-        <mesh position={[0, -5.1, -2.4]} scale={[8.8, 3.55, 1.8]} receiveShadow castShadow>
-          <sphereGeometry args={[1, 72, 48]} />
-          <meshPhysicalMaterial color="#687292" roughness={0.82} metalness={0.08} clearcoat={0.28} clearcoatRoughness={0.6} />
-        </mesh>
-        <mesh position={[0, -2.22, -1.95]} rotation={[0.05, 0, 0]} scale={[1.16, 0.34, 0.78]}>
-          <torusGeometry args={[4.65, 0.055, 10, 120]} />
-          <meshBasicMaterial color="#c4b1ff" transparent opacity={0.33} />
-        </mesh>
-        <mesh position={[0, -2.12, -1.8]} rotation={[0.08, 0, 0]} scale={[1.12, 0.22, 0.72]}>
-          <torusGeometry args={[4.85, 0.022, 8, 120]} />
-          <meshBasicMaterial color="#f3d994" transparent opacity={0.55} />
-        </mesh>
         {starData.map((definition) => (
           <Star key={definition.key} definition={definition} aspect={aspect} lit={lit.has(definition.key)} onActivate={() => onActivate(definition.key)} reducedMotion={reducedMotion} />
         ))}
       </group>
-      <ContactShadows position={[0, -2.45, 0.2]} scale={13} blur={2.7} far={5.5} opacity={0.3} color="#171a2e" />
     </>
   );
 }
@@ -203,7 +165,30 @@ function SceneWorld({ lit, onActivate, reducedMotion }: {
 export function ConstellationScene({ onStar }: ConstellationSceneProps) {
   const reducedMotion = Boolean(useReducedMotion());
   const [lit, setLit] = useState<Set<StarKey>>(() => new Set());
+  const [isPanning, setIsPanning] = useState(false);
+  const dragX = useRef<number | null>(null);
+  const panTarget = useRef(0);
   const count = lit.size;
+
+  const beginPan = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if ((event.target as HTMLElement).closest('button')) return;
+    dragX.current = event.clientX;
+    setIsPanning(true);
+    event.preventDefault();
+  }, []);
+
+  const movePan = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragX.current === null) return;
+    const deltaX = event.clientX - dragX.current;
+    dragX.current = event.clientX;
+    if (event.currentTarget.clientWidth > 0) panTarget.current -= (deltaX / event.currentTarget.clientWidth) * Math.PI * 2;
+  }, []);
+
+  const endPan = useCallback(() => {
+    dragX.current = null;
+    setIsPanning(false);
+  }, []);
 
   const activate = useCallback((key: StarKey) => {
     setLit((previous) => {
@@ -222,7 +207,7 @@ export function ConstellationScene({ onStar }: ConstellationSceneProps) {
   ];
 
   return (
-    <div className="r3f-constellation" aria-label="Escena 3D interactiva de la constelación de diciembre">
+    <div className={`r3f-constellation${isPanning ? ' is-panning' : ''}`} aria-label="Cielo estrellado 360 de Orión" onPointerDown={beginPan} onPointerMove={movePan} onPointerUp={endPan} onPointerCancel={endPan} onPointerLeave={endPan}>
       <Canvas
         orthographic
         shadows
@@ -231,7 +216,7 @@ export function ConstellationScene({ onStar }: ConstellationSceneProps) {
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         fallback={<p className="webgl-fallback">Este dispositivo no pudo iniciar WebGL; puedes descubrir las tres estrellas con los controles accesibles.</p>}
       >
-        <SceneWorld lit={lit} onActivate={activate} reducedMotion={reducedMotion} />
+        <SceneWorld lit={lit} onActivate={activate} reducedMotion={reducedMotion} panTarget={panTarget} />
       </Canvas>
 
       <div className="r3f-hotspots" role="group" aria-label="Elegir una estrella">

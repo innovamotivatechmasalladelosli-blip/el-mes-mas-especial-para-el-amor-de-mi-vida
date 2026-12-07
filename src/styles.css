@@ -301,3 +301,14 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scal
 @media(max-width:420px){.entry-shell{padding-inline:0}.entry-stage{padding:16px 13px}.entry-intro{font-size:12px}.entry-letters{gap:8px}}
 @media(max-height:600px){.entry-shell{padding-block:12px}.entry-intro{margin:8px auto 12px}.entry-letters{margin-bottom:12px}.entry-stage{padding:14px}.entry-device-note{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){.entry-modal::before{animation:none}.entry-letters li{transition:none}}
+
+
+/* Día 2: la esfera panorámica ocupa todo el espacio; los mensajes DOM siguen como capas 2D. */
+.constellation-modal .constellation-scene{position:fixed!important;inset:0!important;z-index:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.constellation-modal .constellation-content>.constellation-kicker,.constellation-modal .constellation-content>.constellation-title,.constellation-modal .constellation-content>.constellation-instruction{position:relative;z-index:3;pointer-events:none}
+.constellation-modal .constellation-instruction{padding:7px 13px!important;border:1px solid #e5dbff25;border-radius:999px;background:#11152bb8;backdrop-filter:blur(12px);text-shadow:0 1px 9px #090b16}
+.constellation-modal .constellation-discovery{position:relative;z-index:3;width:min(100%,820px);padding:8px 14px;border:1px solid #e5dbff28;border-radius:16px;background:#11152bc9;box-shadow:0 8px 28px #0507114a;backdrop-filter:blur(14px)}
+.constellation-modal .constellation-done{position:relative;z-index:3}
+.r3f-constellation{touch-action:none;cursor:grab}
+.r3f-constellation.is-panning{cursor:grabbing}
+.r3f-constellation canvas{touch-action:none}

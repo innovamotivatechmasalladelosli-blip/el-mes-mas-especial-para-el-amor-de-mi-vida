@@ -166,7 +166,7 @@ function openDay(day, fromQR = false) {
       <section class="constellation-content" aria-labelledby="constellation-title">
         <p class="eyebrow constellation-kicker">DÍA 02 · CIELO DE INVIERNO</p>
         <h2 class="constellation-title" id="constellation-title">La constelación<br><em>de diciembre</em></h2>
-        <p class="constellation-instruction">Toca las tres estrellas para despertar este cielo.</p>
+        <p class="constellation-instruction">Arrastra para recorrer el cielo 360° y toca las tres estrellas del cinturón de Orión.</p>
         <div class="constellation-scene" id="constellation-scene-root" role="group" aria-label="Constelación interactiva de tres estrellas"><p class="constellation-loading" role="status">Preparando el cielo de diciembre…</p></div>
         <div class="constellation-discovery"><p id="constellation-note" aria-live="polite">Elige una estrella y descubre lo que guarda.</p><span id="constellation-count">0 de 3 luces</span></div>
       </section>
