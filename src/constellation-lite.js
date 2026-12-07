@@ -90,6 +90,9 @@ export function mountConstellation(container, onStar) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(54, 1, .1, 180);
   camera.position.set(0, 0, 0);
+  scene.add(camera);
+  const constellationLayer = new THREE.Group();
+  camera.add(constellationLayer);
   const texture = makeSkyTexture();
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(110, 48, 32),
@@ -131,13 +134,13 @@ export function mountConstellation(container, onStar) {
     mesh.position.set(star.x * (worldWidth / 13), star.y * .82, -20);
     mesh.scale.setScalar(star.size);
     mesh.userData.starKey = star.key || null;
-    scene.add(mesh);
+    constellationLayer.add(mesh);
     if (star.key) pickTargets.push(mesh);
     if (glowTexture) {
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: star.color, transparent: true, depthWrite: false }));
       glow.position.copy(mesh.position);
       glow.scale.set(star.size * 2.5, star.size * 2.5, 1);
-      scene.add(glow);
+      constellationLayer.add(glow);
     }
   });
 
