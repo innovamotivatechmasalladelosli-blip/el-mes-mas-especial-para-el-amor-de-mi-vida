@@ -1,7 +1,7 @@
 const suffixes = ['K4M9','P7R2','V3N8','B6Q1','H9T4','C2W7','M5A3','R8J6','D1F9','Y4L2','G7X5','N3U8','Q6E1','T9B4','A2K7','W5P3','F8M6','J1R9','X4C2','L7V5','S3D8','E6Y1','U9G4','Z2H7','O5N3','I8Q6','C1T9','B4W2','M7F5','R3A8'];
 const days = Array.from({ length: 30 }, (_, i) => ({ day: i + 1, code: `LUZ-${String(i + 1).padStart(2, '0')}-${suffixes[i]}`, unlocked: i < 2 }));
 const entryPuzzles = [
-  { kind: 'MENSAJE 1 · CÓDIGO MORSE', prompt: 'Una voz de pulsos dicta “- . / .- -- ---”. Decodifica el mensaje completo y toma su primera letra.', answer: 'T', letter: 'T', hint: 'La barra separa palabras; cada punto o raya Morse representa una letra.' },
+  { kind: 'MENSAJE 1', prompt: 'Te dejo un mensajito. Fíjate en su primera letra: te amou', answer: 'T', letter: 'T', hint: 'Es la letra con que empieza el mensaje.' },
   { kind: 'MENSAJE 2 · BINARIO Y ASCII', prompt: 'Ocho bits esconden un carácter: “01000101”. Decodifícalo como ASCII; esa letra es la respuesta.', answer: 'E', letter: 'E', hint: 'Convierte el binario a decimal: 69. En la tabla ASCII, 69 corresponde a E.' },
   { kind: 'MENSAJE 3 · CIFRADO CÉSAR', prompt: '“BNPS” se cifró avanzando una posición en el alfabeto. Invierte el desplazamiento y escribe la inicial del mensaje.', answer: 'A', letter: 'A', hint: 'Retrocede cada letra una posición: B→A, N→M, P→O, S→R.' },
   { kind: 'MENSAJE 4 · JAPONÉS', prompt: '“愛してる” es una frase de amor. Tradúcela al español, elimina el espacio y escribe su cuarta letra.', answer: 'M', letter: 'M', hint: 'La traducción es “TE AMO”. Sin espacio: T, E, A, M, O.' },
