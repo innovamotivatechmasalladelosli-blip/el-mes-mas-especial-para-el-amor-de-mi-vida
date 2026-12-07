@@ -148,7 +148,7 @@ function openDay(day, fromQR = false) {
           <article class="letter-paper">
             <span class="letter-paper-mark" aria-hidden="true">✦</span>
             <p class="letter-to">Para ti, con todo mi amor</p>
-            <p class="letter-copy">Quería que este mes empezara con un detalle hecho pensando en ti. En cada espacio de esta cajita puse un pedacito de mi cariño, de nuestros recuerdos y de todo lo bonito que aún nos espera. No hace falta abrirlos todos hoy; ve a tu ritmo. Solo quería recordarte que haces mis días más lindos. Gracias por estar en mi vida. Te amo muchísimo, amotita.</p>
+            <p class="letter-copy">Quería que este mes empezara con un detalle hecho pensando en ti. En cada espacio de esta cajita puse un pedacito de mi cariño, de nuestros recuerdos y de todo lo bonito que aún nos espera. No hace falta abrirlos todos hoy; ve a tu ritmo. Solo quería recordarte que haces mis días más lindos. Gracias por estar en mi vida. Te amou muchísimo, amotita.</p>
             <p class="letter-signature">Con mucho cariño,<br><strong>amotita.</strong> <span aria-hidden="true">♡</span></p>
           </article>
           <div class="letter-envelope-front"></div>
