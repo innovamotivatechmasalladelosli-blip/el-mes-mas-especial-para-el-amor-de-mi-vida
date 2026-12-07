@@ -44,6 +44,41 @@
 
   <footer><span class="footer-flower">✿</span><p>una cajita hecha con cariño</p><button class="footer-profile" id="change-person" type="button" aria-label="Cambiar persona" title="Cambiar persona"><span aria-hidden="true">✎</span></button></footer>
 
+  <dialog id="entry-dialog" class="modal entry-modal" aria-labelledby="entry-title">
+    <div class="entry-shell">
+      <p class="eyebrow entry-eyebrow">ANTES DE ABRIR LA CAJITA</p>
+      <h2 id="entry-title">Cinco mensajes.<br><em>Una clave para ti.</em></h2>
+      <p class="entry-intro">Descifra cada mensaje y guarda la letra que te regala. Al final, ordénalas para entrar.</p>
+      <ol id="entry-letters" class="entry-letters" aria-label="Letras reveladas" aria-live="polite">
+        <li>·</li><li>·</li><li>·</li><li>·</li><li>·</li>
+      </ol>
+      <section id="entry-puzzle-stage" class="entry-stage">
+        <p id="entry-progress" class="eyebrow entry-progress"></p>
+        <p id="entry-kind" class="entry-kind"></p>
+        <h3 id="entry-prompt" class="entry-prompt"></h3>
+        <button id="entry-hint-button" class="entry-hint-button" type="button">Necesito una pista</button>
+        <p id="entry-hint" class="entry-hint" hidden></p>
+        <form id="entry-answer-form" class="entry-form">
+          <label class="sr-only" for="entry-answer">Respuesta al acertijo</label>
+          <input id="entry-answer" autocomplete="off" autocapitalize="none" placeholder="Escribe tu respuesta" required />
+          <button class="button button-primary" type="submit">Descifrar <span>✦</span></button>
+        </form>
+      </section>
+      <section id="entry-final-stage" class="entry-stage" hidden>
+        <p class="eyebrow entry-progress">YA TIENES TODAS LAS LETRAS</p>
+        <h3 class="entry-prompt">Júntalas y escribe la clave</h3>
+        <p id="entry-assembled-code" class="entry-assembled-code" aria-label="La clave formada por tus letras"></p>
+        <form id="entry-code-form" class="entry-form">
+          <label class="sr-only" for="entry-code">Clave de entrada</label>
+          <input id="entry-code" autocomplete="off" autocapitalize="characters" placeholder="Tu clave" required />
+          <button class="button button-primary" type="submit">Abrir la cajita <span>♡</span></button>
+        </form>
+      </section>
+      <p id="entry-feedback" class="entry-feedback" role="status" aria-live="polite"></p>
+      <p class="entry-device-note">Esta puerta solo aparecerá una vez en este dispositivo.</p>
+    </div>
+  </dialog>
+
   <dialog id="redeem-dialog" class="modal" aria-label="Sorpresa">
     <button class="modal-close" id="modal-close" aria-label="Cerrar">×</button>
     <div id="modal-content"></div>

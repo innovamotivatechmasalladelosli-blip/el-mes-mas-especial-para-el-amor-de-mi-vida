@@ -1,6 +1,19 @@
 const suffixes = ['K4M9','P7R2','V3N8','B6Q1','H9T4','C2W7','M5A3','R8J6','D1F9','Y4L2','G7X5','N3U8','Q6E1','T9B4','A2K7','W5P3','F8M6','J1R9','X4C2','L7V5','S3D8','E6Y1','U9G4','Z2H7','O5N3','I8Q6','C1T9','B4W2','M7F5','R3A8'];
 const days = Array.from({ length: 30 }, (_, i) => ({ day: i + 1, code: `LUZ-${String(i + 1).padStart(2, '0')}-${suffixes[i]}`, unlocked: i < 2 }));
+const entryPuzzles = [
+  { kind: 'MENSAJE 1 · CÓDIGO MORSE', prompt: 'Descifra “- .”. ¿Qué dos letras forman?', answer: 'TE', letter: 'T', hint: 'En Morse, el guion representa T y el punto representa E.' },
+  { kind: 'MENSAJE 2 · OTRO IDIOMA', prompt: '“I love you” significa “TE AMO”. Escribe la segunda letra de esa traducción.', answer: 'E', letter: 'E', hint: 'Cuenta las letras sin contar el espacio: T, E…' },
+  { kind: 'MENSAJE 3 · CIFRADO CÉSAR', prompt: 'Retrocede una letra en el alfabeto para descifrar “BNPS”; escribe su inicial.', answer: 'A', letter: 'A', hint: 'B pasa a A, N pasa a M, P pasa a O y S pasa a R.' },
+  { kind: 'MENSAJE 4 · JAPONÉS', prompt: '“愛してる” expresa “TE AMO”. ¿Cuál es la cuarta letra de esa frase?', answer: 'M', letter: 'M', hint: 'Ignora el espacio de TE AMO y cuenta: T, E, A…' },
+  { kind: 'MENSAJE 5 · CÓDIGO MORSE', prompt: 'Una última lucecita: ¿qué letra significa “---” en Morse?', answer: 'O', letter: 'O', hint: 'Son tres rayas iguales. Esa letra también cierra la palabra “AMO”.' },
+];
+const entryUnlockKey = 'cajita30-entry-unlocked-v1';
+const entryCode = entryPuzzles.map((puzzle) => puzzle.letter).join('');
+let entryUnlocked = localStorage.getItem(entryUnlockKey) === 'true';
+let entryIndex = 0;
+let entryTransitionPending = false;
 const grid = document.querySelector('#day-grid');
+const entryDialog = document.querySelector('#entry-dialog');
 const dialog = document.querySelector('#redeem-dialog');
 const content = document.querySelector('#modal-content');
 const personDialog = document.querySelector('#person-dialog');
@@ -16,6 +29,45 @@ function progressKey(name = person) { return `cajita30-redeemed:${personSlug(nam
 function loadProgress() {
   try { redeemed = new Set(JSON.parse(localStorage.getItem(progressKey()) || '[]')); }
   catch { redeemed = new Set(); }
+}
+function normalizeEntryAnswer(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+}
+function updateEntryLetters() {
+  document.querySelector('#entry-letters').innerHTML = entryPuzzles.map((puzzle, index) => `<li class="${index < entryIndex ? 'is-revealed' : ''}" aria-label="${index < entryIndex ? `Letra ${index + 1}: ${puzzle.letter}` : `Letra ${index + 1} pendiente`}">${index < entryIndex ? puzzle.letter : '·'}</li>`).join('');
+}
+function renderEntryStep() {
+  const puzzleStage = document.querySelector('#entry-puzzle-stage');
+  const finalStage = document.querySelector('#entry-final-stage');
+  const feedback = document.querySelector('#entry-feedback');
+  feedback.textContent = '';
+  updateEntryLetters();
+  if (entryIndex >= entryPuzzles.length) {
+    puzzleStage.hidden = true;
+    finalStage.hidden = false;
+    document.querySelector('#entry-assembled-code').textContent = entryPuzzles.map((puzzle) => puzzle.letter).join(' · ');
+    document.querySelector('#entry-code').value = '';
+    document.querySelector('#entry-code').focus();
+    return;
+  }
+  puzzleStage.hidden = false;
+  finalStage.hidden = true;
+  const puzzle = entryPuzzles[entryIndex];
+  document.querySelector('#entry-progress').textContent = `MENSAJE ${entryIndex + 1} DE ${entryPuzzles.length}`;
+  document.querySelector('#entry-kind').textContent = puzzle.kind;
+  document.querySelector('#entry-prompt').textContent = puzzle.prompt;
+  document.querySelector('#entry-hint').textContent = puzzle.hint;
+  document.querySelector('#entry-hint').hidden = true;
+  document.querySelector('#entry-hint-button').hidden = false;
+  document.querySelector('#entry-answer').value = '';
+  document.querySelector('#entry-answer').focus();
+}
+function finishEntry() {
+  entryUnlocked = true;
+  localStorage.setItem(entryUnlockKey, 'true');
+  if (!person) savePerson('Dispositivo');
+  entryDialog.close();
+  if (location.hash) setTimeout(readHash, 80);
 }
 let revealObserver = null;
 function setupScrollReveal() {
@@ -194,6 +246,45 @@ document.querySelector('#code-form').addEventListener('submit', event => {
   document.querySelector('#code-dialog').close();
   openDay(item.day, true);
 });
+entryDialog.addEventListener('cancel', event => event.preventDefault());
+document.querySelector('#entry-hint-button').addEventListener('click', event => {
+  document.querySelector('#entry-hint').hidden = false;
+  event.currentTarget.hidden = true;
+});
+document.querySelector('#entry-answer-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (entryTransitionPending) return;
+  const puzzle = entryPuzzles[entryIndex];
+  const feedback = document.querySelector('#entry-feedback');
+  const answer = document.querySelector('#entry-answer');
+  if (normalizeEntryAnswer(answer.value) !== normalizeEntryAnswer(puzzle.answer)) {
+    feedback.textContent = 'Todavía no. Prueba otra vez o pide una pista.';
+    feedback.classList.add('is-error');
+    answer.select();
+    return;
+  }
+  feedback.classList.remove('is-error');
+  feedback.textContent = `¡Descifrado! Tu letra es ${puzzle.letter}.`;
+  entryIndex += 1;
+  updateEntryLetters();
+  const submit = event.currentTarget.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  entryTransitionPending = true;
+  window.setTimeout(() => { renderEntryStep(); entryTransitionPending = false; submit.disabled = false; }, 950);
+});
+document.querySelector('#entry-code-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const feedback = document.querySelector('#entry-feedback');
+  if (normalizeEntryAnswer(document.querySelector('#entry-code').value) !== entryCode) {
+    feedback.textContent = 'Esa clave no coincide con las letras que encontraste.';
+    feedback.classList.add('is-error');
+    document.querySelector('#entry-code').select();
+    return;
+  }
+  feedback.classList.remove('is-error');
+  feedback.textContent = 'La cajita se abre para ti…';
+  finishEntry();
+});
 document.querySelector('#person-form').addEventListener('submit', event => {
   event.preventDefault();
   const name = personInput.value.trim();
@@ -211,6 +302,11 @@ personDialog.addEventListener('cancel', event => { if (!person) event.preventDef
 loadProgress();
 renderDays();
 setupScrollReveal();
-window.addEventListener('hashchange', () => { if (person) readHash(); });
-if (!person) personDialog.showModal();
-else if (location.hash) setTimeout(readHash, 80);
+window.addEventListener('hashchange', () => { if (entryUnlocked && person) readHash(); });
+if (!entryUnlocked) {
+  entryDialog.showModal();
+  renderEntryStep();
+} else {
+  if (!person) savePerson('Dispositivo');
+  if (location.hash) setTimeout(readHash, 80);
+}
