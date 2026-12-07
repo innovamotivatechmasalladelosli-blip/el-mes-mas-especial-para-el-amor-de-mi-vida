@@ -154,6 +154,14 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
       <Line points={[[-sideX, 0.58, 0.75], [0, 0.58, 0.75], [sideX, 0.58, 0.75]]} color="#e1d5ff" lineWidth={1.05} transparent opacity={0.64} />
 
       <group ref={parallax}>
+        {[
+          [-1.22, 0.95], [-1.48, -0.72], [1.48, -0.72], [1.22, 0.95],
+        ].map(([x, y], index) => (
+          <mesh key={`orion-outline-${index}`} position={[x * Math.min(aspect * 1.66, 3.45) / 1.45, y, 0.35]}>
+            <sphereGeometry args={[index === 0 ? 0.075 : 0.055, 16, 12]} />
+            <meshBasicMaterial color={index === 0 ? '#ffd8b0' : '#e5e9ff'} />
+          </mesh>
+        ))}
         {starData.map((definition) => (
           <Star key={definition.key} definition={definition} aspect={aspect} lit={lit.has(definition.key)} onActivate={() => onActivate(definition.key)} reducedMotion={reducedMotion} />
         ))}
