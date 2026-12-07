@@ -161,12 +161,13 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
       <pointLight position={[0, 0, 7]} intensity={2.2} distance={16} color="#d7d2ff" />
 
       <group ref={parallax}>
+       <group position={[0,-.42,0]} scale={.68}>
         {[
-          { x: 0, y: 1.52, color: '#e7e6ff', size: .46 }, // Meissa, cabeza
-          { x: -1.05, y: .91, color: '#ffc08c', size: .72 }, // Betelgeuse, hombro
-          { x: 1.02, y: .98, color: '#c9e0ff', size: .56 }, // Bellatrix, hombro
-          { x: -.83, y: -1.22, color: '#c9ddff', size: .68 }, // Rigel, pie
-          { x: .79, y: -1.08, color: '#dce4ff', size: .49 }, // Saiph, pie
+          { x: 0, y: 1.52, color: '#e7e6ff', size: .38 }, // Meissa, cabeza
+          { x: -1.05, y: .91, color: '#ffc08c', size: .52 }, // Betelgeuse, hombro
+          { x: 1.02, y: .98, color: '#c9e0ff', size: .42 }, // Bellatrix, hombro
+          { x: -.83, y: -1.22, color: '#c9ddff', size: .48 }, // Rigel, pie
+          { x: .79, y: -1.08, color: '#dce4ff', size: .36 }, // Saiph, pie
         ].map((star, index) => (
           <group key={`orion-star-${index}`} position={[star.x, star.y, .46]} scale={star.size}>
             <mesh geometry={starGeometry}><meshBasicMaterial color={star.color} /></mesh>
@@ -176,6 +177,7 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
         {starData.map((definition) => (
           <Star key={definition.key} definition={definition} aspect={aspect} lit={lit.has(definition.key)} onActivate={() => onActivate(definition.key)} reducedMotion={reducedMotion} />
         ))}
+       </group>
       </group>
     </>
   );
