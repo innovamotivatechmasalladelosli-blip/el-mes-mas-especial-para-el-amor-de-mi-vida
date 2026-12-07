@@ -312,3 +312,10 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scal
 .r3f-constellation{touch-action:none;cursor:grab}
 .r3f-constellation.is-panning{cursor:grabbing}
 .r3f-constellation canvas{touch-action:none}
+
+/* Primer fotograma inmediato: el cielo y Orión aparecen antes de descargar el módulo 3D. */
+.constellation-modal .constellation-scene{background:radial-gradient(ellipse at 50% 48%,#27254b 0%,#17192f 42%,#080d1c 100%)!important}
+.orion-first-paint{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#9c86c31c 0%,transparent 57%),radial-gradient(ellipse at 50% 64%,#56658d15 0%,transparent 60%)}
+.orion-first-paint i,.orion-first-paint span{position:absolute;display:block;color:#fff1c4;font:24px/1 Georgia,serif;text-shadow:0 0 7px #fff5d8,0 0 18px #c3a6ff,0 0 34px #c3a6ff88;animation:orion-twinkle 3.2s ease-in-out infinite alternate}
+.orion-first-paint i:nth-child(1){left:40%;top:34%;font-size:27px}.orion-first-paint i:nth-child(2){left:60%;top:35%;color:#ffc99c;font-size:29px}.orion-first-paint i:nth-child(3){left:36%;top:64%;font-size:22px}.orion-first-paint i:nth-child(4){left:64%;top:64%;font-size:24px}.orion-first-paint i:nth-child(5){left:46%;top:47%;font-size:21px}.orion-first-paint i:nth-child(6){left:50%;top:46%;font-size:24px;color:#fff}.orion-first-paint i:nth-child(7){left:54%;top:45%;font-size:21px}.orion-first-paint span:nth-last-child(3){left:47%;top:48%}.orion-first-paint span:nth-last-child(2){left:50%;top:47%}.orion-first-paint span:nth-last-child(1){left:53%;top:46%}
+@keyframes orion-twinkle{from{opacity:.66;filter:brightness(.86);transform:scale(.92)}to{opacity:1;filter:brightness(1.22);transform:scale(1.05)}}

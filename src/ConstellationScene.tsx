@@ -43,7 +43,7 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
 }) {
   const group = useRef<THREE.Group>(null);
   const baseY = useRef(definition.y);
-  const x = Math.sign(definition.x) * Math.min(aspect * 1.66, 3.45);
+  const x = definition.x * 1.8;
   const material = useRef<THREE.MeshStandardMaterial>(null);
 
   useFrame(({ clock }, delta) => {
@@ -73,14 +73,15 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
   return (
     <group ref={group} position={[x, definition.y, 0.45]}>
       <mesh
+        geometry={starGeometry}
         onClick={activate}
         onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = ''; }}
       >
         <meshStandardMaterial ref={material} color={lit ? '#ffe7a0' : '#f5d78a'} emissive={lit ? '#ffca60' : '#b49ce9'} emissiveIntensity={lit ? 3.2 : 1.35} metalness={0.12} roughness={0.35} />
       </mesh>
-      <mesh scale={2.4}>
-        <sphereGeometry args={[0.24, 32, 24]} />
+      <mesh scale={1.7}>
+        <sphereGeometry args={[0.22, 24, 20]} />
         <meshBasicMaterial color={lit ? '#fff0c4' : '#c8b3ff'} transparent opacity={lit ? 0.12 : 0.075} depthWrite={false} />
       </mesh>
       {!reducedMotion && <Sparkles count={10} scale={1.35} size={2.6} speed={0.22} color={lit ? '#ffe6a4' : '#d9cbff'} />}
@@ -132,7 +133,6 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
   const parallax = useRef<THREE.Group>(null);
   const { camera, size } = useThree();
   const aspect = size.height ? size.width / size.height : 1.7;
-  const sideX = Math.min(aspect * 1.66, 3.45);
 
   useEffect(() => {
     if (!(camera instanceof THREE.OrthographicCamera)) return;
@@ -159,10 +159,6 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
       <PanoramaSphere rotationTarget={panTarget} />
       <ambientLight intensity={0.9} color="#c8c0ef" />
       <pointLight position={[0, 0, 7]} intensity={2.2} distance={16} color="#d7d2ff" />
-
-      {/* Trazos de constelación planos: no pertenecen al grupo que recibe parallax 3D. */}
-      <Line points={[[-sideX, 0.58, 0.75], [0, 1.65, 0.75], [sideX, 0.58, 0.75]]} color="#e1d5ff" lineWidth={1.05} transparent opacity={0.82} />
-      <Line points={[[-sideX, 0.58, 0.75], [0, 0.58, 0.75], [sideX, 0.58, 0.75]]} color="#e1d5ff" lineWidth={1.05} transparent opacity={0.64} />
 
       <group ref={parallax}>
         {[
