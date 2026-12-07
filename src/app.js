@@ -166,9 +166,9 @@ function openDay(day, fromQR = false) {
       <section class="constellation-content" aria-labelledby="constellation-title">
         <p class="eyebrow constellation-kicker">DÍA 02 · CIELO DE INVIERNO</p>
         <h2 class="constellation-title" id="constellation-title">La constelación<br><em>de diciembre</em></h2>
-        <p class="constellation-instruction">Toca las tres luces para descubrir sus mensajes y recorre el cielo 360°.</p>
+        <p class="constellation-instruction" aria-hidden="true"></p>
         <div class="constellation-scene" id="constellation-scene-root" role="group" aria-label="Constelación interactiva de tres estrellas"><div class="orion-first-paint" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><span>✦</span><span>✦</span><span>✦</span></div></div>
-        <div class="constellation-discovery"><p id="constellation-note" aria-live="polite">Elige una estrella y descubre lo que guarda.</p><span id="constellation-count">0 de 3 luces</span></div>
+        <div class="constellation-discovery"><p id="constellation-note" aria-live="polite"></p><span id="constellation-count">0 / 3</span></div>
       </section>
       <button class="button button-primary modal-done constellation-done" id="mark-seen">Guardar este momentito <span>♡</span></button>`;
     const notes = {
@@ -190,7 +190,7 @@ function openDay(day, fromQR = false) {
           note.textContent = total === 3 ? 'Tres luces reunidas: una historia que sigue brillando.' : notes[key];
           note.classList.add('is-showing');
         });
-        count.textContent = `${total} de 3 luces`;
+        count.textContent = `${total} / 3`;
         if (total === 3) scene.classList.add('is-complete');
       } }));
     }).catch(() => {

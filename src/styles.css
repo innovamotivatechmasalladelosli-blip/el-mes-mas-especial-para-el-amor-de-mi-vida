@@ -330,3 +330,11 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scal
 /* El primer fotograma usa la misma escala discreta que el dibujo 3D. */
 .orion-first-paint{transform:translateY(4vh) scale(.58);transform-origin:50% 50%;opacity:.78}
 .orion-first-paint i,.orion-first-paint span{opacity:.58;text-shadow:0 0 4px #fff4d8,0 0 8px #c3a6ff55}
+
+/* La escena debe dominar; instrucciones largas y estado inicial no flotan sobre Orión. */
+.constellation-modal .constellation-instruction{display:none!important}
+.constellation-modal .constellation-discovery{left:auto;right:max(16px,env(safe-area-inset-right));bottom:max(78px,calc(env(safe-area-inset-bottom) + 76px));width:auto;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;transform:none;pointer-events:none}
+.constellation-modal #constellation-note:empty{display:none}
+.constellation-modal #constellation-note:not(:empty){position:fixed;left:50%;bottom:max(126px,calc(env(safe-area-inset-bottom) + 124px));width:min(82vw,420px);padding:9px 13px;transform:translateX(-50%);border:1px solid #e9e2ff24;border-radius:14px;background:#111426ad;color:#f3edf8;text-align:center;font-size:12px;line-height:1.45;backdrop-filter:blur(8px)}
+.constellation-modal #constellation-count{display:grid;place-items:center;min-width:42px;min-height:30px;padding:5px 9px;border:1px solid #e9e2ff30;border-radius:999px;background:#1014268c;color:#eee8ff;font-size:11px;backdrop-filter:blur(6px)}
+@media(max-width:760px){.constellation-modal .constellation-discovery{right:max(12px,env(safe-area-inset-right));bottom:max(70px,calc(env(safe-area-inset-bottom) + 68px))}.constellation-modal #constellation-note:not(:empty){bottom:max(116px,calc(env(safe-area-inset-bottom) + 112px));font-size:11px}}
