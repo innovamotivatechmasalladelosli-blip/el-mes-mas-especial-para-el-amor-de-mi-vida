@@ -11,9 +11,9 @@ type StarDefinition = { key: StarKey; label: string; x: number; y: number; phase
 
 const starData: StarDefinition[] = [
   // Las tres luces interactivas forman el cinturón de Orión.
-  { key: 'memory', label: 'Alnitak, estrella del cinturón de Orión', x: -0.78, y: 0.12, phase: 0.2 },
+  { key: 'memory', label: 'Alnitak, estrella del cinturón de Orión', x: -1.02, y: 0.12, phase: 0.2 },
   { key: 'admiration', label: 'Alnilam, estrella central del cinturón de Orión', x: 0, y: 0.06, phase: 1.7 },
-  { key: 'wish', label: 'Mintaka, estrella del cinturón de Orión', x: 0.78, y: 0, phase: 3.1 },
+  { key: 'wish', label: 'Mintaka, estrella del cinturón de Orión', x: 1.02, y: 0, phase: 3.1 },
 ];
 
 const starGeometry = (() => {
@@ -62,7 +62,7 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
     event?.stopPropagation();
     if (group.current) {
       gsap.killTweensOf(group.current.scale);
-      gsap.fromTo(group.current.scale, { x: 0.78, y: 0.78, z: 0.78 }, {
+      gsap.fromTo(group.current.scale, { x: 1.02, y: 0.78, z: 0.78 }, {
         x: 1.2, y: 1.2, z: 1.2, duration: 0.62, ease: 'elastic.out(1, 0.44)',
         onComplete: () => { if (group.current) gsap.to(group.current.scale, { x: 1, y: 1, z: 1, duration: 0.42, ease: 'power2.out' }); },
       });
@@ -115,7 +115,7 @@ function PanoramaSphere({ rotationTarget }: { rotationTarget: { current: number 
       ctx.beginPath();ctx.fillStyle=`rgba(${rand()>.82?'255,225,192':'218,224,255'},${alpha})`;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
     }
     // Cuatro puntos de referencia discretos en el resto del cielo 360.
-    for(let i=0;i<1050;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.fillStyle=`rgba(212,221,255,${.13+rand()*.30})`;ctx.arc(x,y,.32+rand()*.82,0,Math.PI*2);ctx.fill()}
+    for(let i=0;i<4200;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.fillStyle=`rgba(212,221,255,${.13+rand()*.30})`;ctx.arc(x,y,.32+rand()*.82,0,Math.PI*2);ctx.fill()}
     const t=new THREE.CanvasTexture(canvas); t.colorSpace=THREE.SRGBColorSpace; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true; setTexture(t);
     return ()=>t.dispose();
   }, []);
@@ -161,13 +161,13 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
       <pointLight position={[0, 0, 7]} intensity={2.2} distance={16} color="#d7d2ff" />
 
       <group ref={parallax}>
-       <group position={[0,-.48,0]} scale={.64}>
+       <group position={[0,-.52,0]} scale={.78}>
         {[
           { x: 0, y: 1.52, color: '#e7e6ff', size: .30 }, // Meissa, cabeza
-          { x: -1.05, y: .91, color: '#ffc08c', size: .52 }, // Betelgeuse, hombro
-          { x: 1.02, y: .98, color: '#c9e0ff', size: .42 }, // Bellatrix, hombro
-          { x: -.83, y: -1.22, color: '#c9ddff', size: .48 }, // Rigel, pie
-          { x: .79, y: -1.08, color: '#dce4ff', size: .36 }, // Saiph, pie
+          { x: -1.28, y: .91, color: '#ffc08c', size: .52 }, // Betelgeuse, hombro
+          { x: 1.25, y: .98, color: '#c9e0ff', size: .42 }, // Bellatrix, hombro
+          { x: -1.02, y: -1.22, color: '#c9ddff', size: .48 }, // Rigel, pie
+          { x: .98, y: -1.08, color: '#dce4ff', size: .36 }, // Saiph, pie
         ].map((star, index) => (
           <group key={`orion-star-${index}`} position={[star.x, star.y, .46]} scale={star.size}>
             <mesh geometry={starGeometry}><meshBasicMaterial color={star.color} /></mesh>
