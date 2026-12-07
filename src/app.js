@@ -26,7 +26,7 @@ const personKey = 'cajita30-person-name';
 const openingLogKey = 'cajita30-openings-by-person';
 let person = localStorage.getItem(personKey) || '';
 let redeemed = new Set();
-let constellationRoot = null;
+let constellationCleanup = null;
 
 function personSlug(name = person) { return encodeURIComponent(name.trim().toLocaleLowerCase('es')); }
 function progressKey(name = person) { return `cajita30-redeemed:${personSlug(name)}`; }
@@ -134,8 +134,8 @@ function openDay(day, fromQR = false) {
   if (unlocked) recordOpening(item.day);
   const firstLetter = unlocked && item.day === 1;
   const secondConstellation = unlocked && item.day === 2;
-  constellationRoot?.unmount();
-  constellationRoot = null;
+  constellationCleanup?.();
+  constellationCleanup = null;
   dialog.classList.toggle('letter-modal', firstLetter);
   dialog.classList.toggle('constellation-modal', secondConstellation);
   if (firstLetter) {
@@ -180,10 +180,9 @@ function openDay(day, fromQR = false) {
     const scene = content.querySelector('.constellation-scene');
     const note = content.querySelector('#constellation-note');
     const count = content.querySelector('#constellation-count');
-    Promise.all([import('react'), import('react-dom/client'), import('./ConstellationScene')]).then(([React, ReactDOM, sceneModule]) => {
+    import('./constellation-lite.js').then(({ mountConstellation }) => {
       if (!scene.isConnected || !dialog.open) return;
-      constellationRoot = ReactDOM.createRoot(scene);
-      constellationRoot.render(React.createElement(sceneModule.ConstellationScene, { onStar: (key, total) => {
+      constellationCleanup = mountConstellation(scene, (key, total) => {
         discovered.add(key);
         note.classList.remove('is-showing');
         window.requestAnimationFrame(() => {
@@ -192,15 +191,16 @@ function openDay(day, fromQR = false) {
         });
         count.textContent = `${total} / 3`;
         if (total === 3) scene.classList.add('is-complete');
-      } }));
+      });
     }).catch(() => {
-      if (scene.isConnected) scene.innerHTML = '<p class="webgl-fallback" role="alert">No se pudo iniciar el escenario 3D. Prueba a volver a abrir esta sorpresa.</p>';
+      if (scene.isConnected) scene.insertAdjacentHTML('beforeend', '<p class="webgl-fallback" role="alert">Este dispositivo no pudo iniciar el cielo 3D. Las tres estrellas se pueden abrir con sus controles accesibles.</p>');
     });
   } else {
     content.innerHTML = `<div class="modal-icon">${unlocked ? '✿' : '⌑'}</div><p class="eyebrow">ESPACIO ${String(item.day).padStart(2,'0')} · UNA SORPRESITA</p><h2 id="surprise-title">${unlocked ? 'Un detallito<br>solo para ti' : 'Este espacio<br>guarda algo bonito'}</h2><p class="modal-description">${unlocked ? 'Aquí pronto aparecerá una sorpresa preparada especialmente para ti. Por ahora, este espacio ya es tuyo.' : 'Escanea el QR de este espacio o escribe su código para descubrir lo que guarda.'}</p>${unlocked ? `<div class="coming-soon"><span>✧</span><p>Una pequeña sorpresa viene en camino</p><small>Este regalito virtual se revelará aquí</small></div><button class="button button-primary modal-done" id="mark-seen">Guardar este momentito <span>♡</span></button>` : `<button class="button button-outline modal-done" id="enter-code">Tengo un código <span>↗</span></button>`}`;
   }
   dialog.setAttribute('aria-labelledby', firstLetter ? 'first-letter-title' : secondConstellation ? 'constellation-title' : 'surprise-title');
   dialog.showModal();
+  dialog.addEventListener('close', () => { constellationCleanup?.(); constellationCleanup = null; }, { once: true });
   document.querySelector('#mark-seen')?.addEventListener('click', () => { recordOpening(item.day); dialog.close(); });
   document.querySelector('#enter-code')?.addEventListener('click', () => { dialog.close(); document.querySelector('#code-dialog').showModal(); });
 }
