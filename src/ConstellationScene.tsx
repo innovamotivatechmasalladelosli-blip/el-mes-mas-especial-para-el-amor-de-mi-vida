@@ -11,9 +11,9 @@ type StarDefinition = { key: StarKey; label: string; x: number; y: number; phase
 
 const starData: StarDefinition[] = [
   // Las tres luces interactivas forman el cinturón de Orión.
-  { key: 'memory', label: 'Alnitak, estrella del cinturón de Orión', x: -0.31, y: 0.12, phase: 0.2 },
+  { key: 'memory', label: 'Alnitak, estrella del cinturón de Orión', x: -0.52, y: 0.12, phase: 0.2 },
   { key: 'admiration', label: 'Alnilam, estrella central del cinturón de Orión', x: 0, y: 0.06, phase: 1.7 },
-  { key: 'wish', label: 'Mintaka, estrella del cinturón de Orión', x: 0.31, y: 0, phase: 3.1 },
+  { key: 'wish', label: 'Mintaka, estrella del cinturón de Orión', x: 0.52, y: 0, phase: 3.1 },
 ];
 
 const starGeometry = (() => {
@@ -102,12 +102,12 @@ function PanoramaSphere({ rotationTarget }: { rotationTarget: { current: number 
     ctx.save(); ctx.translate(1024, 512); ctx.rotate(-.27);
     const band = ctx.createLinearGradient(0, -390, 0, 390);
     band.addColorStop(0, 'rgba(119,102,180,0)'); band.addColorStop(.36, 'rgba(97,104,174,.035)');
-    band.addColorStop(.52, 'rgba(169,143,210,.13)'); band.addColorStop(.68, 'rgba(94,117,177,.055)'); band.addColorStop(1, 'rgba(88,93,152,0)');
+    band.addColorStop(.52, 'rgba(169,143,210,.075)'); band.addColorStop(.68, 'rgba(94,117,177,.055)'); band.addColorStop(1, 'rgba(88,93,152,0)');
     ctx.fillStyle = band; ctx.fillRect(-1250, -430, 2500, 860); ctx.restore();
     const haze=(x:number,y:number,r:number,color:string)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)};
     haze(610,390,430,'rgba(115,110,192,.10)'); haze(1450,615,500,'rgba(95,124,186,.085)'); haze(1040,520,310,'rgba(191,155,212,.055)');
     let seed=20261207; const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-    for(let i=0;i<260;i++){
+    for(let i=0;i<230;i++){
       const x=rand()*2048, axis=430+(x-1024)*-.27, spread=rand()*2-1;
       const y=Math.max(0,Math.min(1024,axis+spread*(90+rand()*170)));
       const r=.32+Math.pow(rand(),4)*1.15, alpha=.16+rand()*.34;
@@ -115,7 +115,7 @@ function PanoramaSphere({ rotationTarget }: { rotationTarget: { current: number 
       ctx.beginPath();ctx.fillStyle=`rgba(${rand()>.82?'255,225,192':'218,224,255'},${alpha})`;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
     }
     // Cuatro puntos de referencia discretos en el resto del cielo 360.
-    for(let i=0;i<110;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.fillStyle=`rgba(212,221,255,${.10+rand()*.20})`;ctx.arc(x,y,.45+rand()*.65,0,Math.PI*2);ctx.fill()}
+    for(let i=0;i<1050;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.fillStyle=`rgba(212,221,255,${.13+rand()*.30})`;ctx.arc(x,y,.32+rand()*.82,0,Math.PI*2);ctx.fill()}
     const t=new THREE.CanvasTexture(canvas); t.colorSpace=THREE.SRGBColorSpace; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true; setTexture(t);
     return ()=>t.dispose();
   }, []);
@@ -161,7 +161,7 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
       <pointLight position={[0, 0, 7]} intensity={2.2} distance={16} color="#d7d2ff" />
 
       <group ref={parallax}>
-       <group position={[0,-.72,0]} scale={.48}>
+       <group position={[0,-.48,0]} scale={.64}>
         {[
           { x: 0, y: 1.52, color: '#e7e6ff', size: .30 }, // Meissa, cabeza
           { x: -1.05, y: .91, color: '#ffc08c', size: .52 }, // Betelgeuse, hombro
