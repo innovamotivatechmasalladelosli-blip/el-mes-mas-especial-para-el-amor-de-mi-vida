@@ -78,13 +78,13 @@ function Star({ definition, aspect, lit, onActivate, reducedMotion }: {
         onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer'; }}
         onPointerOut={() => { document.body.style.cursor = ''; }}
       >
-        <meshStandardMaterial ref={material} color={lit ? '#ffe7a0' : '#f5d78a'} emissive={lit ? '#ffca60' : '#b49ce9'} emissiveIntensity={lit ? 3.2 : 1.35} metalness={0.12} roughness={0.35} />
+        <meshStandardMaterial ref={material} color={lit ? '#ffe7a0' : '#f5d78a'} emissive={lit ? '#ffca60' : '#b49ce9'} emissiveIntensity={lit ? 2.7 : 0.82} metalness={0.12} roughness={0.35} />
       </mesh>
-      <mesh scale={1.7}>
-        <sphereGeometry args={[0.22, 24, 20]} />
+      <mesh scale={1.35}>
+        <sphereGeometry args={[0.18, 20, 16]} />
         <meshBasicMaterial color={lit ? '#fff0c4' : '#c8b3ff'} transparent opacity={lit ? 0.12 : 0.075} depthWrite={false} />
       </mesh>
-      {!reducedMotion && <Sparkles count={10} scale={1.35} size={2.6} speed={0.22} color={lit ? '#ffe6a4' : '#d9cbff'} />}
+      {!reducedMotion && <Sparkles count={3} scale={1.1} size={1.6} speed={0.16} color={lit ? '#ffe6a4' : '#d9cbff'} />}
     </group>
   );
 }
@@ -107,15 +107,15 @@ function PanoramaSphere({ rotationTarget }: { rotationTarget: { current: number 
     const haze=(x:number,y:number,r:number,color:string)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)};
     haze(610,390,430,'rgba(115,110,192,.10)'); haze(1450,615,500,'rgba(95,124,186,.085)'); haze(1040,520,310,'rgba(191,155,212,.055)');
     let seed=20261207; const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-    for(let i=0;i<760;i++){
+    for(let i=0;i<260;i++){
       const x=rand()*2048, axis=430+(x-1024)*-.27, spread=rand()*2-1;
       const y=Math.max(0,Math.min(1024,axis+spread*(90+rand()*170)));
-      const r=.45+Math.pow(rand(),3)*2.0, alpha=.28+rand()*.48;
+      const r=.32+Math.pow(rand(),4)*1.15, alpha=.16+rand()*.34;
       if(r>1.7){const glow=ctx.createRadialGradient(x,y,0,x,y,r*6);glow.addColorStop(0,`rgba(205,198,255,${alpha*.24})`);glow.addColorStop(1,'rgba(190,180,255,0)');ctx.fillStyle=glow;ctx.fillRect(x-r*6,y-r*6,r*12,r*12)}
       ctx.beginPath();ctx.fillStyle=`rgba(${rand()>.82?'255,225,192':'218,224,255'},${alpha})`;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
     }
     // Cuatro puntos de referencia discretos en el resto del cielo 360.
-    for(let i=0;i<330;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.fillStyle=`rgba(212,221,255,${.18+rand()*.28})`;ctx.arc(x,y,.45+rand()*.65,0,Math.PI*2);ctx.fill()}
+    for(let i=0;i<110;i++){const x=rand()*2048,y=rand()*1024;ctx.beginPath();ctx.fillStyle=`rgba(212,221,255,${.10+rand()*.20})`;ctx.arc(x,y,.45+rand()*.65,0,Math.PI*2);ctx.fill()}
     const t=new THREE.CanvasTexture(canvas); t.colorSpace=THREE.SRGBColorSpace; t.mapping=THREE.EquirectangularReflectionMapping; t.needsUpdate=true; setTexture(t);
     return ()=>t.dispose();
   }, []);
@@ -161,9 +161,9 @@ function SceneWorld({ lit, onActivate, reducedMotion, panTarget }: {
       <pointLight position={[0, 0, 7]} intensity={2.2} distance={16} color="#d7d2ff" />
 
       <group ref={parallax}>
-       <group position={[0,-.42,0]} scale={.68}>
+       <group position={[0,-.72,0]} scale={.48}>
         {[
-          { x: 0, y: 1.52, color: '#e7e6ff', size: .38 }, // Meissa, cabeza
+          { x: 0, y: 1.52, color: '#e7e6ff', size: .30 }, // Meissa, cabeza
           { x: -1.05, y: .91, color: '#ffc08c', size: .52 }, // Betelgeuse, hombro
           { x: 1.02, y: .98, color: '#c9e0ff', size: .42 }, // Bellatrix, hombro
           { x: -.83, y: -1.22, color: '#c9ddff', size: .48 }, // Rigel, pie

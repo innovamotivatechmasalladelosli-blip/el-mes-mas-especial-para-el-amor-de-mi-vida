@@ -326,3 +326,7 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scal
 /* Orión se mantiene reconocible pero deja el centro libre y no compite con el texto. */
 .orion-first-paint i,.orion-first-paint span{opacity:.68;text-shadow:0 0 5px #fff4d8,0 0 11px #c3a6ff66;animation-duration:5s}
 .orion-first-paint i:nth-child(1){left:50%;top:39%;font-size:19px}.orion-first-paint i:nth-child(2){left:44%;top:44%;font-size:21px}.orion-first-paint i:nth-child(3){left:56%;top:44%;font-size:18px}.orion-first-paint i:nth-child(4){left:45%;top:58%;font-size:19px}.orion-first-paint i:nth-child(5){left:55%;top:58%;font-size:17px}.orion-first-paint span:nth-last-child(3){left:48.5%;top:49%;font-size:16px}.orion-first-paint span:nth-last-child(2){left:50%;top:48.5%;font-size:17px}.orion-first-paint span:nth-last-child(1){left:51.5%;top:48%;font-size:16px}
+
+/* El primer fotograma usa la misma escala discreta que el dibujo 3D. */
+.orion-first-paint{transform:translateY(4vh) scale(.58);transform-origin:50% 50%;opacity:.78}
+.orion-first-paint i,.orion-first-paint span{opacity:.58;text-shadow:0 0 4px #fff4d8,0 0 8px #c3a6ff55}
