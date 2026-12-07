@@ -247,7 +247,6 @@ grid.addEventListener('click', event => {
   if (card) openDay(card.dataset.day);
 });
 document.querySelector('#modal-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => { constellationRoot?.unmount(); constellationRoot = null; });
 document.querySelector('#code-close').addEventListener('click', () => document.querySelector('#code-dialog').close());
 document.querySelector('#code-form').addEventListener('submit', event => {
   event.preventDefault();
