@@ -178,6 +178,52 @@ export function mountConstellation(container, onStar) {
   container.appendChild(controls);
 
   let pointerStart = null;
+  let orientationBaseline = null;
+  let motionEnabled = false;
+  const motionButton = document.createElement('button');
+  motionButton.type = 'button';
+  motionButton.className = 'constellation-motion-toggle';
+  motionButton.textContent = 'Mover celular';
+  motionButton.setAttribute('aria-label', 'Activar orientación del cielo con el movimiento del teléfono');
+  container.appendChild(motionButton);
+
+  const handleOrientation = (event) => {
+    if (!motionEnabled || event.alpha === null || event.beta === null) return;
+    if (!orientationBaseline) {
+      orientationBaseline = { alpha: event.alpha, beta: event.beta, yaw: camera.rotation.y, pitch: camera.rotation.x };
+      return;
+    }
+    const deltaAlpha = ((event.alpha - orientationBaseline.alpha + 540) % 360) - 180;
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = orientationBaseline.yaw - THREE.MathUtils.degToRad(deltaAlpha);
+    camera.rotation.x = THREE.MathUtils.clamp(
+      orientationBaseline.pitch + THREE.MathUtils.degToRad(event.beta - orientationBaseline.beta),
+      -.45,
+      .45,
+    );
+  };
+
+  motionButton.addEventListener('click', async () => {
+    if (!('DeviceOrientationEvent' in window)) {
+      motionButton.textContent = 'Sensor no disponible';
+      motionButton.disabled = true;
+      return;
+    }
+    try {
+      const orientationApi = window.DeviceOrientationEvent;
+      if (typeof orientationApi.requestPermission === 'function') {
+        const permission = await orientationApi.requestPermission();
+        if (permission !== 'granted') throw new Error('permission denied');
+      }
+      motionEnabled = true;
+      window.addEventListener('deviceorientation', handleOrientation, true);
+      motionButton.textContent = 'Movimiento activado';
+      motionButton.setAttribute('aria-pressed', 'true');
+    } catch {
+      motionButton.textContent = 'Permite el movimiento';
+    }
+  });
+
   renderer.domElement.addEventListener('pointerdown', (event) => {
     pointerStart = { x: event.clientX, y: event.clientY, moved: false };
     renderer.domElement.setPointerCapture(event.pointerId);
@@ -229,6 +275,8 @@ export function mountConstellation(container, onStar) {
     disposed = true;
     window.cancelAnimationFrame(animationFrame);
     observer?.disconnect();
+    window.removeEventListener('deviceorientation', handleOrientation, true);
+    motionButton.remove();
     controls.remove();
     renderer.domElement.remove();
     renderer.dispose();
