@@ -284,7 +284,9 @@ html.has-scroll-reveal .day-card.scroll-reveal.is-revealed:active{transform:scal
 .entry-progress{margin:0 0 10px;color:#edda9b;font-size:9px;letter-spacing:1.8px}
 .entry-kind{margin:0 0 8px;color:#c7b5eb;font-size:9px;font-weight:700;letter-spacing:1.5px}
 .entry-prompt{margin:0 auto 14px;color:#fffaff;font:500 clamp(18px,3vw,23px)/1.35 'Playfair Display',serif}
+.entry-hints-remaining{margin:0 0 5px;color:#d4c3ef;font-size:10px;letter-spacing:.35px}
 .entry-hint-button{margin:0 0 14px;padding:4px 8px;border:0;background:none;color:#dac8ff;text-decoration:underline;text-underline-offset:3px;font:11px 'DM Sans',sans-serif;cursor:pointer}
+.entry-hint-button:disabled{color:#9990a7;text-decoration:none;cursor:not-allowed}
 .entry-hint{margin:0 0 13px;color:#e8d99f;font-size:11px;line-height:1.55}
 .entry-form{display:flex;flex-direction:column;gap:10px;max-width:350px;margin:0 auto}
 .entry-form input{width:100%;border:1px solid #ffffff40;border-radius:10px;padding:13px 14px;background:#100f20a8;color:#fff;text-align:center;font:600 14px 'DM Sans',sans-serif;letter-spacing:1px;outline:none}

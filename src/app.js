@@ -1,17 +1,21 @@
 const suffixes = ['K4M9','P7R2','V3N8','B6Q1','H9T4','C2W7','M5A3','R8J6','D1F9','Y4L2','G7X5','N3U8','Q6E1','T9B4','A2K7','W5P3','F8M6','J1R9','X4C2','L7V5','S3D8','E6Y1','U9G4','Z2H7','O5N3','I8Q6','C1T9','B4W2','M7F5','R3A8'];
 const days = Array.from({ length: 30 }, (_, i) => ({ day: i + 1, code: `LUZ-${String(i + 1).padStart(2, '0')}-${suffixes[i]}`, unlocked: i < 2 }));
 const entryPuzzles = [
-  { kind: 'MENSAJE 1 · CÓDIGO MORSE', prompt: 'Descifra “- .”. ¿Qué dos letras forman?', answer: 'TE', letter: 'T', hint: 'En Morse, el guion representa T y el punto representa E.' },
-  { kind: 'MENSAJE 2 · OTRO IDIOMA', prompt: '“I love you” significa “TE AMO”. Escribe la segunda letra de esa traducción.', answer: 'E', letter: 'E', hint: 'Cuenta las letras sin contar el espacio: T, E…' },
-  { kind: 'MENSAJE 3 · CIFRADO CÉSAR', prompt: 'Retrocede una letra en el alfabeto para descifrar “BNPS”; escribe su inicial.', answer: 'A', letter: 'A', hint: 'B pasa a A, N pasa a M, P pasa a O y S pasa a R.' },
-  { kind: 'MENSAJE 4 · JAPONÉS', prompt: '“愛してる” expresa “TE AMO”. ¿Cuál es la cuarta letra de esa frase?', answer: 'M', letter: 'M', hint: 'Ignora el espacio de TE AMO y cuenta: T, E, A…' },
-  { kind: 'MENSAJE 5 · CÓDIGO MORSE', prompt: 'Una última lucecita: ¿qué letra significa “---” en Morse?', answer: 'O', letter: 'O', hint: 'Son tres rayas iguales. Esa letra también cierra la palabra “AMO”.' },
+  { kind: 'MENSAJE 1 · CÓDIGO MORSE', prompt: 'Una voz de pulsos dicta “- . / .- -- ---”. Decodifica el mensaje completo y toma su primera letra.', answer: 'T', letter: 'T', hint: 'La barra separa palabras; cada punto o raya Morse representa una letra.' },
+  { kind: 'MENSAJE 2 · BINARIO Y ASCII', prompt: 'Ocho bits esconden un carácter: “01000101”. Decodifícalo como ASCII; esa letra es la respuesta.', answer: 'E', letter: 'E', hint: 'Convierte el binario a decimal: 69. En la tabla ASCII, 69 corresponde a E.' },
+  { kind: 'MENSAJE 3 · CIFRADO CÉSAR', prompt: '“BNPS” se cifró avanzando una posición en el alfabeto. Invierte el desplazamiento y escribe la inicial del mensaje.', answer: 'A', letter: 'A', hint: 'Retrocede cada letra una posición: B→A, N→M, P→O, S→R.' },
+  { kind: 'MENSAJE 4 · JAPONÉS', prompt: '“愛してる” es una frase de amor. Tradúcela al español, elimina el espacio y escribe su cuarta letra.', answer: 'M', letter: 'M', hint: 'La traducción es “TE AMO”. Sin espacio: T, E, A, M, O.' },
+  { kind: 'MENSAJE 5 · CÓDIGO MORSE', prompt: 'Tres rayas sin separación: “---”. Busca qué letra representa en Morse; será la última pieza.', answer: 'O', letter: 'O', hint: 'En la tabla Morse internacional, tres rayas consecutivas forman la O.' },
 ];
 const entryUnlockKey = 'cajita30-entry-unlocked-v1';
+const entryHintsKey = 'cajita30-entry-hints-used-v1';
+const maxEntryHints = 2;
 const entryCode = entryPuzzles.map((puzzle) => puzzle.letter).join('');
 let entryUnlocked = localStorage.getItem(entryUnlockKey) === 'true';
 let entryIndex = 0;
 let entryTransitionPending = false;
+const storedEntryHints = Number(localStorage.getItem(entryHintsKey));
+let entryHintsUsed = Number.isFinite(storedEntryHints) ? Math.min(maxEntryHints, Math.max(0, storedEntryHints)) : 0;
 const grid = document.querySelector('#day-grid');
 const entryDialog = document.querySelector('#entry-dialog');
 const dialog = document.querySelector('#redeem-dialog');
@@ -36,6 +40,13 @@ function normalizeEntryAnswer(value) {
 function updateEntryLetters() {
   document.querySelector('#entry-letters').innerHTML = entryPuzzles.map((puzzle, index) => `<li class="${index < entryIndex ? 'is-revealed' : ''}" aria-label="${index < entryIndex ? `Letra ${index + 1}: ${puzzle.letter}` : `Letra ${index + 1} pendiente`}">${index < entryIndex ? puzzle.letter : '·'}</li>`).join('');
 }
+function updateEntryHintCount() {
+  const remaining = maxEntryHints - entryHintsUsed;
+  document.querySelector('#entry-hints-remaining').textContent = `${remaining} ${remaining === 1 ? 'pista disponible' : 'pistas disponibles'} para todo el reto`;
+  const button = document.querySelector('#entry-hint-button');
+  button.textContent = remaining ? `Pedir una pista (${remaining})` : 'Ya usaste tus dos pistas';
+  button.disabled = remaining === 0;
+}
 function renderEntryStep() {
   const puzzleStage = document.querySelector('#entry-puzzle-stage');
   const finalStage = document.querySelector('#entry-final-stage');
@@ -59,6 +70,7 @@ function renderEntryStep() {
   document.querySelector('#entry-hint').textContent = puzzle.hint;
   document.querySelector('#entry-hint').hidden = true;
   document.querySelector('#entry-hint-button').hidden = false;
+  updateEntryHintCount();
   document.querySelector('#entry-answer').value = '';
   document.querySelector('#entry-answer').focus();
 }
@@ -248,6 +260,10 @@ document.querySelector('#code-form').addEventListener('submit', event => {
 });
 entryDialog.addEventListener('cancel', event => event.preventDefault());
 document.querySelector('#entry-hint-button').addEventListener('click', event => {
+  if (entryHintsUsed >= maxEntryHints) return;
+  entryHintsUsed += 1;
+  localStorage.setItem(entryHintsKey, String(entryHintsUsed));
+  updateEntryHintCount();
   document.querySelector('#entry-hint').hidden = false;
   event.currentTarget.hidden = true;
 });
