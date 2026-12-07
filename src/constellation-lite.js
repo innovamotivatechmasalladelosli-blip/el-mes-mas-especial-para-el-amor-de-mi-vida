@@ -180,12 +180,6 @@ export function mountConstellation(container, onStar) {
   let pointerStart = null;
   let orientationBaseline = null;
   let motionEnabled = false;
-  const motionButton = document.createElement('button');
-  motionButton.type = 'button';
-  motionButton.className = 'constellation-motion-toggle';
-  motionButton.textContent = 'Mover celular';
-  motionButton.setAttribute('aria-label', 'Activar orientación del cielo con el movimiento del teléfono');
-  container.appendChild(motionButton);
 
   const handleOrientation = (event) => {
     if (!motionEnabled || event.alpha === null || event.beta === null) return;
@@ -203,26 +197,14 @@ export function mountConstellation(container, onStar) {
     );
   };
 
-  motionButton.addEventListener('click', async () => {
-    if (!('DeviceOrientationEvent' in window)) {
-      motionButton.textContent = 'Sensor no disponible';
-      motionButton.disabled = true;
-      return;
-    }
-    try {
-      const orientationApi = window.DeviceOrientationEvent;
-      if (typeof orientationApi.requestPermission === 'function') {
-        const permission = await orientationApi.requestPermission();
-        if (permission !== 'granted') throw new Error('permission denied');
-      }
-      motionEnabled = true;
-      window.addEventListener('deviceorientation', handleOrientation, true);
-      motionButton.textContent = 'Movimiento activado';
-      motionButton.setAttribute('aria-pressed', 'true');
-    } catch {
-      motionButton.textContent = 'Permite el movimiento';
-    }
-  });
+  const orientationApi = window.DeviceOrientationEvent;
+  const orientationPermission = window.__cajitaOrientationPermission
+    ?? Promise.resolve(typeof orientationApi?.requestPermission !== 'function');
+  Promise.resolve(orientationPermission).then((granted) => {
+    if (!granted || disposed) return;
+    motionEnabled = true;
+    window.addEventListener('deviceorientation', handleOrientation, true);
+  }).catch(() => {});
 
   renderer.domElement.addEventListener('pointerdown', (event) => {
     pointerStart = { x: event.clientX, y: event.clientY, moved: false };
@@ -276,7 +258,6 @@ export function mountConstellation(container, onStar) {
     window.cancelAnimationFrame(animationFrame);
     observer?.disconnect();
     window.removeEventListener('deviceorientation', handleOrientation, true);
-    motionButton.remove();
     controls.remove();
     renderer.domElement.remove();
     renderer.dispose();

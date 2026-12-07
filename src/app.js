@@ -134,6 +134,14 @@ function openDay(day, fromQR = false) {
   if (unlocked) recordOpening(item.day);
   const firstLetter = unlocked && item.day === 1;
   const secondConstellation = unlocked && item.day === 2;
+  if (secondConstellation) {
+    const orientationApi = window.DeviceOrientationEvent;
+    try {
+      window.__cajitaOrientationPermission = typeof orientationApi?.requestPermission === 'function'
+        ? orientationApi.requestPermission().then((permission) => permission === 'granted').catch(() => false)
+        : Promise.resolve(Boolean(orientationApi));
+    } catch { window.__cajitaOrientationPermission = Promise.resolve(false); }
+  }
   constellationCleanup?.();
   constellationCleanup = null;
   dialog.classList.toggle('letter-modal', firstLetter);
