@@ -11,9 +11,9 @@ type StarDefinition = { key: StarKey; label: string; x: number; y: number; phase
 
 const starData: StarDefinition[] = [
   // Las tres luces interactivas forman el cinturón de Orión.
-  { key: 'memory', label: 'Alnitak, estrella del cinturón de Orión', x: -0.52, y: 0.12, phase: 0.2 },
+  { key: 'memory', label: 'Alnitak, estrella del cinturón de Orión', x: -0.78, y: 0.12, phase: 0.2 },
   { key: 'admiration', label: 'Alnilam, estrella central del cinturón de Orión', x: 0, y: 0.06, phase: 1.7 },
-  { key: 'wish', label: 'Mintaka, estrella del cinturón de Orión', x: 0.52, y: 0, phase: 3.1 },
+  { key: 'wish', label: 'Mintaka, estrella del cinturón de Orión', x: 0.78, y: 0, phase: 3.1 },
 ];
 
 const starGeometry = (() => {
